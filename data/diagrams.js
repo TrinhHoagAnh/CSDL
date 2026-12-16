@@ -1179,5 +1179,167 @@ window.CSDL_DIAGRAMS = {
       <polyline points="592,192 500,192 500,144" fill="none" class="svg-line"/>
       <text x="536" y="210" text-anchor="middle" class="svg-text-xs svg-accent-purple">Nhân viên (N)</text>
     </svg>`
+  },
+
+  /* =========================================================
+     SƠ ĐỒ ER/EER TRỌNG TÂM THI CUỐI KỲ (TỪ ẢNH ĐỀ THI THẬT)
+     ========================================================= */
+  er_student_transcript: {
+    title: "Lược đồ ER: Student — has — Transcript (Thực thể yếu) & Thuộc tính đa trị phức hợp Note",
+    svg: `<svg viewBox="0 0 720 270" xmlns="http://www.w3.org/2000/svg" class="csdl-svg">
+      <!-- Student -->
+      <rect x="40" y="90" width="130" height="46" class="svg-entity"/>
+      <text x="105" y="118" text-anchor="middle" class="svg-text-bold">Student</text>
+      <!-- SID (PK) & Name -->
+      <line x1="78" y1="136" x2="62" y2="178" class="svg-line"/>
+      <ellipse cx="58" cy="196" rx="44" ry="18" class="svg-attr"/>
+      <text x="58" y="200" text-anchor="middle" text-decoration="underline" class="svg-text-bold">SID</text>
+      <line x1="132" y1="136" x2="152" y2="178" class="svg-line"/>
+      <ellipse cx="158" cy="196" rx="46" ry="18" class="svg-attr"/>
+      <text x="158" y="200" text-anchor="middle" class="svg-text-sm">Name</text>
+
+      <!-- 1 : N identifying relationship has -->
+      <line x1="170" y1="113" x2="255" y2="113" class="svg-line"/>
+      <text x="210" y="103" text-anchor="middle" class="svg-text-bold svg-accent-blue">1</text>
+      <polygon points="315,78 375,113 315,148 255,113" class="svg-rel"/>
+      <polygon points="315,85 365,113 315,141 265,113" fill="none" class="svg-rel"/>
+      <text x="315" y="117" text-anchor="middle" class="svg-text-bold">has</text>
+      <line x1="375" y1="110" x2="460" y2="110" class="svg-line"/>
+      <line x1="375" y1="116" x2="460" y2="116" class="svg-line"/>
+      <text x="418" y="102" text-anchor="middle" class="svg-text-bold svg-accent-blue">N</text>
+
+      <!-- Weak Entity Transcript -->
+      <rect x="460" y="88" width="150" height="50" class="svg-entity"/>
+      <rect x="465" y="93" width="140" height="40" fill="none" class="svg-entity"/>
+      <text x="535" y="118" text-anchor="middle" class="svg-text-bold">Transcript</text>
+
+      <!-- Partial key Term & GPA -->
+      <line x1="505" y1="88" x2="480" y2="52" class="svg-line"/>
+      <ellipse cx="472" cy="34" rx="46" ry="18" class="svg-attr"/>
+      <text x="472" y="38" text-anchor="middle" class="svg-text-bold">Term</text>
+      <line x1="452" y1="42" x2="492" y2="42" class="svg-line svg-dashed"/>
+
+      <line x1="565" y1="88" x2="592" y2="52" class="svg-line"/>
+      <ellipse cx="602" cy="34" rx="44" ry="18" class="svg-attr"/>
+      <text x="602" y="38" text-anchor="middle" class="svg-text-sm">GPA</text>
+
+      <!-- Multivalued composite attribute Note -->
+      <line x1="535" y1="138" x2="535" y2="164" class="svg-line"/>
+      <ellipse cx="535" cy="184" rx="52" ry="20" class="svg-attr"/>
+      <ellipse cx="535" cy="184" rx="46" ry="15" fill="none" class="svg-attr"/>
+      <text x="535" y="188" text-anchor="middle" class="svg-text-bold svg-accent-amber">Note</text>
+
+      <!-- Sub-attributes NoteNo & Text -->
+      <line x1="500" y1="200" x2="465" y2="226" class="svg-line"/>
+      <ellipse cx="452" cy="242" rx="48" ry="16" class="svg-attr"/>
+      <text x="452" y="246" text-anchor="middle" class="svg-text-sm">NoteNo</text>
+
+      <line x1="570" y1="200" x2="605" y2="226" class="svg-line"/>
+      <ellipse cx="618" cy="242" rx="44" ry="16" class="svg-attr"/>
+      <text x="618" y="246" text-anchor="middle" class="svg-text-sm">Text</text>
+    </svg>`
+  },
+
+  er_person_isa: {
+    title: "Lược đồ EER: Chuyên biệt hóa ISA (Overlapping) — Person → Student / Teacher",
+    svg: `<svg viewBox="0 0 720 260" xmlns="http://www.w3.org/2000/svg" class="csdl-svg">
+      <!-- Attributes of Person -->
+      <ellipse cx="220" cy="34" rx="44" ry="17" class="svg-attr"/>
+      <text x="220" y="38" text-anchor="middle" text-decoration="underline" class="svg-text-bold">PID</text>
+      <line x1="250" y1="48" x2="320" y2="76" class="svg-line"/>
+
+      <ellipse cx="360" cy="34" rx="48" ry="17" class="svg-attr"/>
+      <text x="360" y="38" text-anchor="middle" class="svg-text-sm">Name</text>
+      <line x1="360" y1="51" x2="360" y2="76" class="svg-line"/>
+
+      <ellipse cx="500" cy="34" rx="44" ry="17" class="svg-attr"/>
+      <text x="500" y="38" text-anchor="middle" class="svg-text-sm">DOB</text>
+      <line x1="470" y1="48" x2="400" y2="76" class="svg-line"/>
+
+      <!-- Person -->
+      <rect x="295" y="76" width="130" height="42" class="svg-entity"/>
+      <text x="360" y="102" text-anchor="middle" class="svg-text-bold">Person</text>
+
+      <!-- ISA Triangle -->
+      <line x1="360" y1="118" x2="360" y2="142" class="svg-line"/>
+      <polygon points="360,142 396,178 324,178" class="svg-rel"/>
+      <text x="360" y="170" text-anchor="middle" class="svg-text-bold">ISA</text>
+      <text x="456" y="166" text-anchor="middle" class="svg-text-bold svg-accent-amber">(Overlapping)</text>
+
+      <!-- Branches to Student & Teacher -->
+      <polyline points="360,178 360,192 230,192 230,208" fill="none" class="svg-line"/>
+      <polyline points="360,192 490,192 490,208" fill="none" class="svg-line"/>
+
+      <!-- Student & Major -->
+      <rect x="165" y="208" width="130" height="40" class="svg-entity"/>
+      <text x="230" y="233" text-anchor="middle" class="svg-text-bold">Student</text>
+      <line x1="165" y1="228" x2="118" y2="228" class="svg-line"/>
+      <ellipse cx="72" cy="228" rx="46" ry="17" class="svg-attr"/>
+      <text x="72" y="232" text-anchor="middle" class="svg-text-sm">Major</text>
+
+      <!-- Teacher & Salary -->
+      <rect x="425" y="208" width="130" height="40" class="svg-entity"/>
+      <text x="490" y="233" text-anchor="middle" class="svg-text-bold">Teacher</text>
+      <line x1="555" y1="228" x2="602" y2="228" class="svg-line"/>
+      <ellipse cx="648" cy="228" rx="46" ry="17" class="svg-attr"/>
+      <text x="648" y="232" text-anchor="middle" class="svg-text-sm">Salary</text>
+    </svg>`
+  },
+
+  er_airline_flight: {
+    title: "Lược đồ ER: Airline — operates (1:N) — Flight & 2 liên kết departs_from / lands_at (N:1) tới Airport",
+    svg: `<svg viewBox="0 0 720 275" xmlns="http://www.w3.org/2000/svg" class="csdl-svg">
+      <!-- Airline -->
+      <rect x="35" y="66" width="130" height="44" class="svg-entity"/>
+      <text x="100" y="93" text-anchor="middle" class="svg-text-bold">Airline</text>
+      <line x1="72" y1="110" x2="58" y2="145" class="svg-line"/>
+      <ellipse cx="55" cy="162" rx="46" ry="16" class="svg-attr"/>
+      <text x="55" y="166" text-anchor="middle" text-decoration="underline" class="svg-text-bold">AirlineID</text>
+      <line x1="128" y1="110" x2="148" y2="145" class="svg-line"/>
+      <ellipse cx="155" cy="162" rx="42" ry="16" class="svg-attr"/>
+      <text x="155" y="166" text-anchor="middle" class="svg-text-sm">Name</text>
+
+      <!-- operates (1:N) -->
+      <line x1="165" y1="88" x2="235" y2="88" class="svg-line"/>
+      <text x="200" y="79" text-anchor="middle" class="svg-text-bold svg-accent-blue">1</text>
+      <polygon points="295,60 355,88 295,116 235,88" class="svg-rel"/>
+      <text x="295" y="92" text-anchor="middle" class="svg-text-sm">operates</text>
+      <line x1="355" y1="85" x2="430" y2="85" class="svg-line"/>
+      <line x1="355" y1="91" x2="430" y2="91" class="svg-line"/>
+      <text x="392" y="77" text-anchor="middle" class="svg-text-bold svg-accent-blue">N</text>
+
+      <!-- Flight + FlightID -->
+      <ellipse cx="520" cy="28" rx="48" ry="16" class="svg-attr"/>
+      <text x="520" y="32" text-anchor="middle" text-decoration="underline" class="svg-text-bold">FlightID</text>
+      <line x1="520" y1="44" x2="520" y2="66" class="svg-line"/>
+      <rect x="430" y="66" width="180" height="44" class="svg-entity"/>
+      <text x="520" y="93" text-anchor="middle" class="svg-text-bold">Flight</text>
+
+      <!-- departs_from (N:1) -->
+      <line x1="470" y1="110" x2="470" y2="140" class="svg-line"/>
+      <text x="458" y="130" class="svg-text-bold svg-accent-blue">N</text>
+      <polygon points="470,140 522,164 470,188 418,164" class="svg-rel"/>
+      <text x="470" y="168" text-anchor="middle" class="svg-text-xs">departs_from</text>
+      <line x1="470" y1="188" x2="470" y2="216" class="svg-line"/>
+      <text x="458" y="208" class="svg-text-bold svg-accent-blue">1</text>
+
+      <!-- lands_at (N:1) -->
+      <line x1="575" y1="110" x2="575" y2="140" class="svg-line"/>
+      <text x="588" y="130" class="svg-text-bold svg-accent-blue">N</text>
+      <polygon points="575,140 627,164 575,188 523,164" class="svg-rel"/>
+      <text x="575" y="168" text-anchor="middle" class="svg-text-xs">lands_at</text>
+      <line x1="575" y1="188" x2="575" y2="216" class="svg-line"/>
+      <text x="588" y="208" class="svg-text-bold svg-accent-blue">1</text>
+
+      <!-- Airport + AirportID & Name -->
+      <rect x="440" y="216" width="160" height="44" class="svg-entity"/>
+      <text x="520" y="243" text-anchor="middle" class="svg-text-bold">Airport</text>
+      <line x1="440" y1="238" x2="395" y2="238" class="svg-line"/>
+      <ellipse cx="348" cy="238" rx="48" ry="16" class="svg-attr"/>
+      <text x="348" y="242" text-anchor="middle" text-decoration="underline" class="svg-text-bold">AirportID</text>
+      <line x1="600" y1="238" x2="635" y2="238" class="svg-line"/>
+      <ellipse cx="674" cy="238" rx="38" ry="16" class="svg-attr"/>
+      <text x="674" y="242" text-anchor="middle" class="svg-text-sm">Name</text>
+    </svg>`
   }
 };

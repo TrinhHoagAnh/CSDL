@@ -525,147 +525,147 @@ window.CSDL_DATA.chapters.push({
     },
     {
       "id": "ch5_q39",
-      "q": "Cho R(A, B, C, D, E) và F = {AB → C, C → A, BC → D, D → E}. Tất cả các khóa dự bị của R là:",
+      "q": "Cho R(A, B, C, D, E), F = {AB → CD, C → E, E → B}. Bao đóng (AB)+ là:",
       "options": [
-        "Chỉ có AB",
-        "AB và BC",
-        "AB, BC và BD",
-        "AB, BC và CD"
+        "{A, B, C, D}",
+        "{A, B, C}",
+        "{A, B, C, D, E}",
+        "{A, B, D, E}"
       ],
-      "answer": 1,
-      "explain": "L = {B}, N = ∅, R = {E}, M = {A, C, D}. {B}⁺ = {B}. Thử thêm 1 phần tử từ M: {AB}⁺ = R (khóa), {BC}⁺ = R (khóa), {BD}⁺ = {B, D, E} ≠ R. Tập con cỡ 2 của M đều chứa A hoặc C nên không tối thiểu. Kết quả: AB và BC."
+      "answer": 2,
+      "explain": "Bắt đầu với {A, B}; dùng AB → CD thu được {A, B, C, D}; dùng C → E thu được {A, B, C, D, E}. Vậy (AB)+ = {A, B, C, D, E}."
     },
     {
       "id": "ch5_q40",
-      "q": "Cho R(A, B, C, D) và F = {AB → C, C → D, D → A}. Quan hệ R có bao nhiêu khóa dự bị?",
+      "q": "Cho quan hệ R(A, B, C), F = {A ↔ B, B → C}. Tập các khóa (khóa dự bị) của R là:",
       "options": [
-        "1 khóa (AB)",
-        "2 khóa (AB, BC)",
-        "3 khóa (AB, BC, BD)",
-        "4 khóa (AB, BC, BD, CD)"
+        "Chỉ có A",
+        "AB",
+        "Chỉ có B",
+        "A, B (gồm 2 khóa: {A} và {B})"
       ],
-      "answer": 2,
-      "explain": "L = {B}, N = ∅, R = ∅, M = {A, C, D}. {B}⁺ = {B}. Thử thêm 1 phần tử từ M: {AB}⁺ = R, {BC}⁺ = {B, C, D, A} = R, {BD}⁺ = {B, D, A, C} = R. Vậy có 3 khóa: AB, BC, BD."
+      "answer": 3,
+      "explain": "Vì A ↔ B (tức A → B và B → A) và B → C nên A+ = {A, B, C} và B+ = {A, B, C}. Cả {A} và {B} đều tối tiểu nên R có 2 khóa dự bị là A và B."
     },
     {
       "id": "ch5_q41",
-      "q": "Cho R(A, B, C, D) và F = {A → B, B → C, C → D, D → A}. Số lượng khóa dự bị của R là:",
+      "q": "Cho F = {AB → C, C → D, D → E}. Mệnh đề (phụ thuộc hàm) nào KHÔNG suy ra được từ F?",
       "options": [
-        "1",
-        "2",
-        "3",
-        "4"
+        "AB → D",
+        "AB → E",
+        "A → E",
+        "C → E"
       ],
-      "answer": 3,
-      "explain": "Vì các FD tạo thành một chu trình kín qua cả 4 thuộc tính, nên {A}⁺ = {B}⁺ = {C}⁺ = {D}⁺ = R. Có 4 khóa dự bị: A, B, C, D."
+      "answer": 2,
+      "explain": "Ta có (AB)+ = {A, B, C, D, E} nên suy ra được AB→D, AB→E; C+ = {C, D, E} nên suy ra được C→E. Riêng A+ = {A} không chứa E nên KHÔNG suy ra được A → E."
     },
     {
       "id": "ch5_q42",
-      "q": "Trong thuật toán tìm khóa, nếu đặt K₀ = L ∪ N và tính được {K₀}⁺ = R, ta có thể kết luận ngay điều gì?",
+      "q": "Cho R(A, B, C, D, E), F = {A → B, B → C, C → D, AD → E}. Phụ thuộc hàm (FD) nào suy ra được từ F?",
       "options": [
-        "K₀ là khóa dự bị duy nhất của quan hệ R",
-        "Vẫn phải duyệt thêm tất cả các tập con của M để tìm khóa khác",
-        "Quan hệ R không có khóa nào",
-        "Nhóm M chắc chắn phải là tập rỗng"
+        "A → E",
+        "B → E",
+        "C → E",
+        "D → E"
       ],
       "answer": 0,
-      "explain": "Vì K₀ = L ∪ N buộc phải có mặt trong MỌI khóa, nên nếu chính K₀ đã là siêu khóa thì mọi tập lớn hơn K₀ đều không tối thiểu ⇒ K₀ là khóa duy nhất."
+      "explain": "Tính bao đóng A+: A → B → C → D, suy ra A+ chứa {A, D}; áp dụng AD → E thu được E ∈ A+. Do đó A → E suy ra được từ F (còn B+, C+, D+ đều không chứa A nên không suy ra E)."
     },
     {
       "id": "ch5_q43",
-      "q": "Hai tập phụ thuộc hàm S và T trên cùng lược đồ R được gọi là tương đương (S ≡ T) khi nào?",
+      "q": "Cho R(A, B, C, D, E, F), F = {AB → C, C → D, D → E, E → A, C → F}. Bao đóng (AB)+ là:",
       "options": [
-        "Khi S và T có cùng số lượng phụ thuộc hàm",
-        "Khi mọi thuộc tính xuất hiện trong S cũng xuất hiện trong T",
-        "Khi S⁺ = T⁺ (mọi FD của S suy ra từ T và mọi FD của T suy ra từ S)",
-        "Khi S là tập con của T"
+        "{A, B, C, D, E}",
+        "{A, B, C, D, E, F}",
+        "{A, B, C, D}",
+        "{A, B, E, F}"
       ],
-      "answer": 2,
-      "explain": "S và T tương đương khi chúng có cùng bao đóng tập FD (S⁺ = T⁺), nghĩa là S là phủ của T và T cũng là phủ của S."
+      "answer": 1,
+      "explain": "Từ {A, B}: AB → C ⇒ {A,B,C}; C → D, C → F ⇒ {A,B,C,D,F}; D → E ⇒ {A,B,C,D,E,F}."
     },
     {
       "id": "ch5_q44",
-      "q": "Điều kiện nào KHÔNG nằm trong định nghĩa của phủ tối thiểu (minimal cover) G?",
+      "q": "Cho F = {A → BC, B → D, C → E}. Tính bao đóng A+:",
       "options": [
-        "Vế phải của mỗi FD trong G chỉ gồm đúng 1 thuộc tính",
-        "Không thể xóa bất kỳ FD nào khỏi G mà tập còn lại vẫn tương đương G",
-        "Không thể bỏ bất kỳ thuộc tính nào ở vế trái của một FD mà vẫn tương đương G",
-        "Phủ tối thiểu của một tập FD F luôn là duy nhất"
+        "{A, B, C}",
+        "{A, B, C, D}",
+        "{A, B, C, D, E}",
+        "{A, D, E}"
       ],
-      "answer": 3,
-      "explain": "Phủ tối thiểu KHÔNG duy nhất! Tùy thứ tự rút gọn FD dư thừa hoặc thuộc tính dư ở vế trái mà có thể thu được nhiều phủ tối thiểu khác nhau."
+      "answer": 2,
+      "explain": "Bắt đầu {A}; áp dụng A → BC được {A, B, C}; áp dụng B → D được {A, B, C, D}; áp dụng C → E được {A, B, C, D, E}."
     },
     {
       "id": "ch5_q45",
-      "q": "Tìm phủ tối thiểu của tập FD F = {A → BC, B → C, A → B, AB → C}:",
+      "q": "[Tương tự đề thi] Cho R(A, B, C, D, E, G), F = {A → B, BC → D, D → EG, E → A}. Bao đóng (AC)+ là:",
       "options": [
-        "{A → B, B → C}",
-        "{A → B, A → C}",
-        "{A → B, B → C, AB → C}",
-        "{A → BC, B → C}"
+        "{A, B, C}",
+        "{A, B, C, D}",
+        "{A, B, C, D, E, G}",
+        "{A, C, D, E}"
       ],
-      "answer": 0,
-      "explain": "Tách vế phải: {A → B, A → C, B → C, AB → C}. Rút gọn vế trái AB → C còn B → C (hoặc A → C), thu được {A → B, A → C, B → C}. Vì A → C suy ra từ A → B và B → C nên xóa A → C ⇒ còn {A → B, B → C}."
+      "answer": 2,
+      "explain": "Từ {A, C}: A → B ⇒ {A, B, C}; BC → D ⇒ {A, B, C, D}; D → EG ⇒ {A, B, C, D, E, G}."
     },
     {
       "id": "ch5_q46",
-      "q": "Khi rút gọn để tìm phủ tối thiểu của F = {A → B, B → A, B → C, C → B, A → C, C → A}, tại sao không được đồng thời xóa cả A → C lẫn B → C trong cùng một bước dựa trên tập F ban đầu?",
+      "q": "[Tương tự đề thi] Cho F = {A → B, BC → D, D → E}. Phụ thuộc hàm nào sau đây KHÔNG suy ra được từ F?",
       "options": [
-        "Vì B → C không suy ra được từ các FD còn lại",
-        "Vì dễ mắc lỗi lập luận vòng quanh: sau khi xóa một FD, FD kia có thể không còn dư thừa trên tập hiện tại nữa",
-        "Vì không được phép xóa quá 1 FD khỏi tập F",
-        "Vì chỉ được xóa các FD có 2 thuộc tính ở vế trái"
+        "AC → D",
+        "AC → E",
+        "BC → E",
+        "A → D"
       ],
-      "answer": 1,
-      "explain": "Luôn phải kiểm tra tính dư thừa lần lượt trên tập FD HIỆN TẠI (đã xóa các FD trước đó), nếu kiểm tra song song trên tập gốc sẽ xóa quá tay gây mất tương đương."
+      "answer": 3,
+      "explain": "A+ = {A, B} (không chứa C nên không áp dụng được BC → D), do đó A → D không suy ra được. Còn (AC)+ = {A, B, C, D, E} và (BC)+ = {B, C, D, E}."
     },
     {
       "id": "ch5_q47",
-      "q": "Khi chiếu tập FD F của quan hệ R xuống quan hệ con R₁ = π_L(R) (với L ⊆ R), tại sao ta phải tính bao đóng {X}⁺ dựa trên TOÀN BỘ F của R?",
+      "q": "[Tương tự đề thi] Cho R(A, B, C, D, E), F = {A → C, C → B, AB → D, BD → E}. Phụ thuộc hàm nào suy ra được từ F?",
       "options": [
-        "Để giảm số lượng thuộc tính trong L",
-        "Vì các FD gốc chỉ nằm trong L không đủ; có thể tồn tại FD bắc cầu 'đi vòng' qua thuộc tính bị loại khỏi L",
-        "Vì các FD trong R₁ không thể chứa thuộc tính khóa",
-        "Để đảm bảo R₁ luôn có đúng 1 khóa duy nhất"
+        "A → E",
+        "B → E",
+        "C → E",
+        "D → E"
       ],
-      "answer": 1,
-      "explain": "Ví dụ R(A,B,C) có A → B, B → C. Nếu chiếu xuống R₁(A,C) mà chỉ nhặt FD gốc trong {A,C} sẽ ra ∅, bỏ sót A → C được suy ra bắc cầu qua B."
+      "answer": 0,
+      "explain": "Tính A+: A → C → B nên có {A, B}; dùng AB → D được D; dùng BD → E được E. Vậy A → E suy ra được từ F."
     },
     {
       "id": "ch5_q48",
-      "q": "Cho R(A, B, C, D) với F = {A → B, B → C, C → D}. Kết quả chiếu F xuống quan hệ con R₁(A, C, D) (dạng tối giản) là:",
+      "q": "[Tương tự đề thi] Cho R(A, B, C, D), F = {AB → C, C → A, C → D}. Tập tất cả các khóa dự bị của R là:",
       "options": [
-        "{C → D}",
-        "{A → C, C → D}",
-        "{A → D, C → D}",
-        "∅ (không có FD không tầm thường nào)"
+        "Chỉ có AB",
+        "AB và BC",
+        "A và C",
+        "AB và CD"
       ],
       "answer": 1,
-      "explain": "Trên R: {A}⁺ = {A, B, C, D} ⇒ trong R₁ có A → C, A → D; {C}⁺ = {C, D} ⇒ C → D; {D}⁺ = {D}. Vì A → D suy ra từ A → C và C → D, dạng tối giản là {A → C, C → D}."
+      "explain": "B không xuất hiện ở vế phải nên mọi khóa đều phải chứa B. Kiểm tra: (AB)+ = {A, B, C, D} và (BC)+ = {B, C, A, D}. Vậy R có 2 khóa dự bị là AB và BC."
     },
     {
       "id": "ch5_q49",
-      "q": "Cho R(A, B, C) với F = {A → B, B → C, C → A}. Khi chiếu F xuống R₁(A, C), tập FD không tầm thường thu được là:",
+      "q": "[Tương tự đề thi] Cho R(A, B, C, D), F = {A ↔ B, B → C, C → D}. Các khóa dự bị của R là:",
       "options": [
-        "{C → A}",
-        "{A → C}",
-        "{A → C, C → A}",
-        "∅"
+        "Chỉ có AB",
+        "Chỉ có A",
+        "A và B",
+        "A, B và C"
       ],
       "answer": 2,
-      "explain": "Trên R: {A}⁺ = {A, B, C} ⇒ giao với {A, C} cho A → C; {C}⁺ = {C, A, B} ⇒ cho C → A. Vậy tập FD chiếu là {A → C, C → A}."
+      "explain": "A+ = {A, B, C, D} và B+ = {A, B, C, D}, còn C+ = {C, D} không phủ hết R. Do đó R có đúng 2 khóa dự bị là A và B."
     },
     {
       "id": "ch5_q50",
-      "q": "Cho R(A, B, C, D) với F = {AB → C, C → D, D → A}. Phép chiếu tối giản của F xuống R₁(A, B, D) là:",
+      "q": "[Tương tự đề thi] Cho R(A, B, C, D, E), F = {A → B, C → D, BD → E}. Bao đóng (AC)+ là:",
       "options": [
-        "{D → A}",
-        "{D → A, AB → D}",
-        "{D → A, BD → A}",
-        "{AB → D}"
+        "{A, B, C, D}",
+        "{A, B, C, D, E}",
+        "{A, C, D, E}",
+        "{A, B, C}"
       ],
       "answer": 1,
-      "explain": "Tính bao đóng trên R cho các tập con của {A,B,D}: {D}⁺={D,A} ⇒ D → A; {AB}⁺={A,B,C,D} ⇒ AB → D; {BD}⁺={B,D,A,C} ⇒ BD → A (dư vì có D → A). Vậy kết quả tối giản là {D → A, AB → D}."
+      "explain": "Từ {A, C}: A → B ⇒ {A, B, C}; C → D ⇒ {A, B, C, D}; có B và D nên áp dụng BD → E ⇒ {A, B, C, D, E}."
     }
   ]
 });
