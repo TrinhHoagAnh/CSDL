@@ -2287,21 +2287,3 @@ html:not([data-winter="off"]) .dblab-row:hover::after {
 .ice-shattering::after {
   opacity: 0 !important;
 }
-
-/* Smooth GPU-composited Santa & Reindeer Sleigh */
-.santa-sleigh {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 164px;
-  height: 62px;
-  pointer-events: none;
-  z-index: 92;
-  will-change: transform;
-  transition: opacity 0.3s ease;
-}
-
-[data-winter="off"] .santa-sleigh {
-  opacity: 0;
-  display: none;
-}

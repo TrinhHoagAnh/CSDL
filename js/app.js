@@ -2889,7 +2889,6 @@
   function initWinterSnow() {
     const WINTER_KEY = "csdl_nhom5_winter";
     const canvas = document.getElementById("snow-canvas");
-    const sleighEl = document.getElementById("santa-sleigh");
     const toggleBtn = document.getElementById("snow-toggle");
     const labelEl = document.getElementById("snow-label");
     if (!canvas) return;
@@ -2905,24 +2904,6 @@
     let flakes = [];
     let shards = [];
     let cracks = [];
-    let gifts = [];
-
-    // Smooth Santa Sleigh state
-    const GRADES = [
-      { label: "A+", bg: "#dc2626", ribbon: "#fbbf24", text: "#ffffff" },
-      { label: "A", bg: "#16a34a", ribbon: "#fde047", text: "#ffffff" },
-      { label: "A+", bg: "#e11d48", ribbon: "#fef08a", text: "#ffffff" },
-      { label: "B+", bg: "#0284c7", ribbon: "#e0f2fe", text: "#ffffff" },
-      { label: "A", bg: "#059669", ribbon: "#fde68a", text: "#ffffff" },
-      { label: "B", bg: "#7c3aed", ribbon: "#fde68a", text: "#ffffff" }
-    ];
-    let santa = {
-      x: 280,
-      dir: 1, // 1 = right, -1 = left
-      speed: 95, // px/sec
-      bobPhase: 0,
-      dropTimer: 0.9
-    };
 
     function resize() {
       // DPR = 1 keeps fullscreen canvas 4x lighter -> buttery 60fps with zero lag
@@ -2949,21 +2930,6 @@
       for (let i = 0; i < FLAKE_COUNT; i++) {
         flakes.push(createFlake(true));
       }
-    }
-
-    function spawnGradeGift(x, y) {
-      const g = GRADES[Math.floor(Math.random() * GRADES.length)];
-      gifts.push({
-        x,
-        y,
-        vx: (Math.random() - 0.5) * 18,
-        vy: 38 + Math.random() * 20,
-        swayPhase: Math.random() * Math.PI * 2,
-        alpha: 1,
-        life: 0,
-        grade: g
-      });
-      if (gifts.length > 14) gifts.shift();
     }
 
     function spawnIceShatter(rect, cx, cy) {
@@ -3053,105 +3019,7 @@
       }
       ctx.globalAlpha = 1;
 
-      // 2. Smooth Santa & Reindeer Sleigh gliding across bottom space
-      if (sleighEl) {
-        const minX = width > 768 ? 250 : 12;
-        const maxX = Math.max(minX + 40, width - 190);
-        santa.x += santa.dir * santa.speed * dt;
-        if (santa.x >= maxX) {
-          santa.x = maxX;
-          santa.dir = -1;
-        } else if (santa.x <= minX) {
-          santa.x = minX;
-          santa.dir = 1;
-        }
-        santa.bobPhase += dt * 3.2;
-        const sleighY = height - 118 + Math.sin(santa.bobPhase) * 6;
-        sleighEl.style.transform = `translate3d(${santa.x.toFixed(1)}px, ${sleighY.toFixed(1)}px, 0) scaleX(${santa.dir})`;
-
-        // Drop Grade Gifts (A+, A, B+, B) periodically from Santa's sack
-        santa.dropTimer -= dt;
-        if (santa.dropTimer <= 0) {
-          santa.dropTimer = 1.45 + Math.random() * 0.85;
-          const sackX = santa.dir === 1 ? santa.x + 30 : santa.x + 134;
-          spawnGradeGift(sackX, sleighY + 34);
-        }
-      }
-
-      // 3. Falling Grade Gift Boxes (A+, A, B+, B)
-      if (gifts.length > 0) {
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.font = '700 12px "Inter", system-ui, sans-serif';
-        for (let i = gifts.length - 1; i >= 0; i--) {
-          const g = gifts[i];
-          g.life += dt;
-          g.swayPhase += dt * 3.4;
-          g.x += (g.vx + Math.sin(g.swayPhase) * 14) * dt;
-          g.y += g.vy * dt;
-
-          const floorY = height - 22;
-          if (g.y >= floorY) {
-            g.y = floorY;
-            g.vy = 0;
-            g.vx *= 0.9;
-            g.alpha -= dt * 1.1;
-          } else if (g.life > 3.2) {
-            g.alpha -= dt * 0.9;
-          }
-
-          if (g.alpha <= 0) {
-            gifts.splice(i, 1);
-            continue;
-          }
-
-          ctx.save();
-          ctx.globalAlpha = Math.max(0, g.alpha);
-          ctx.translate(g.x, g.y);
-
-          // Tiny parachute dome while falling
-          if (g.vy > 0) {
-            ctx.strokeStyle = "rgba(224,242,254,0.55)";
-            ctx.lineWidth = 1;
-            ctx.beginPath();
-            ctx.moveTo(-10, -14);
-            ctx.lineTo(-5, -10);
-            ctx.moveTo(10, -14);
-            ctx.lineTo(5, -10);
-            ctx.stroke();
-
-            ctx.fillStyle = "rgba(224,242,254,0.28)";
-            ctx.beginPath();
-            ctx.arc(0, -14, 11, Math.PI, 0);
-            ctx.fill();
-          }
-
-          // Gift Box Body (26x22)
-          const bw = 28;
-          const bh = 22;
-          ctx.fillStyle = g.grade.bg;
-          ctx.beginPath();
-          ctx.roundRect(-bw / 2, -bh / 2, bw, bh, 5);
-          ctx.fill();
-
-          // Ribbon cross
-          ctx.fillStyle = g.grade.ribbon;
-          ctx.fillRect(-1.5, -bh / 2, 3, bh);
-          ctx.fillRect(-bw / 2, -bh / 2, bw, 3);
-
-          // Grade Badge Text (A+, A, B+, B)
-          ctx.fillStyle = "rgba(9,12,20,0.42)";
-          ctx.beginPath();
-          ctx.roundRect(-11, -7, 22, 14, 3);
-          ctx.fill();
-
-          ctx.fillStyle = g.grade.text;
-          ctx.fillText(g.grade.label, 0, 1);
-          ctx.restore();
-        }
-      }
-
-      // 4. Radial ice crack flashes
+      // 2. Radial ice crack flashes
       for (let i = cracks.length - 1; i >= 0; i--) {
         const c = cracks[i];
         ctx.save();
