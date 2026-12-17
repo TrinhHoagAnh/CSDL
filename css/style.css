@@ -2237,3 +2237,88 @@ html:not([data-winter="off"]) .dash-panel::before {
   border-color: transparent;
   color: var(--accent);
 }
+
+
+/* ================= GRADUAL FREEZING & ICE SHATTER INTERACTION ================= */
+@keyframes frostCreepRow {
+  0% {
+    box-shadow: inset 0 0 0 rgba(186, 230, 253, 0);
+    border-color: rgba(186, 230, 253, 0.05);
+  }
+  100% {
+    box-shadow:
+      inset 0 0 14px rgba(186, 230, 253, 0.14),
+      inset 0 1px 0 rgba(224, 242, 254, 0.22);
+    border-color: rgba(186, 230, 253, 0.24);
+  }
+}
+
+@keyframes frostCreepFrame {
+  0% {
+    box-shadow:
+      inset 0 0 16px rgba(186, 230, 253, 0.1),
+      inset 0 0 40px rgba(125, 211, 252, 0.04);
+  }
+  100% {
+    box-shadow:
+      inset 0 0 38px rgba(186, 230, 253, 0.24),
+      inset 0 0 105px rgba(125, 211, 252, 0.11),
+      inset 0 1px 0 rgba(224, 242, 254, 0.32);
+  }
+}
+
+html:not([data-winter="off"]) .frost-frame {
+  animation: frostCreepFrame 22s ease-out forwards;
+}
+
+/* Rows gradually freeze over with crystalline ice sheen */
+html:not([data-winter="off"]) .dash-row,
+html:not([data-winter="off"]) .dblab-row {
+  position: relative;
+  overflow: hidden;
+  animation: frostCreepRow 14s ease-out forwards;
+}
+
+html:not([data-winter="off"]) .dash-row::after,
+html:not([data-winter="off"]) .dblab-row::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(118deg, rgba(224, 242, 254, 0.12) 0%, transparent 26%, transparent 72%, rgba(186, 230, 253, 0.14) 100%),
+    linear-gradient(245deg, rgba(255, 255, 255, 0.06) 0%, transparent 35%);
+  opacity: 0;
+  animation: frostGlazeIn 16s ease-out forwards;
+  transition: opacity 0.2s ease;
+}
+
+@keyframes frostGlazeIn {
+  0% { opacity: 0; }
+  100% { opacity: 0.9; }
+}
+
+/* Hovering shows bright ice highlight before shattering */
+html:not([data-winter="off"]) .dash-row:hover::after,
+html:not([data-winter="off"]) .dblab-row:hover::after {
+  background:
+    linear-gradient(118deg, rgba(224, 242, 254, 0.22) 0%, transparent 32%, transparent 66%, rgba(186, 230, 253, 0.22) 100%);
+  opacity: 1;
+}
+
+/* Shatter flash & shake on click */
+@keyframes iceBreakShake {
+  0% { transform: scale(1); filter: brightness(1); }
+  25% { transform: scale(0.985) translateX(-2px); filter: brightness(1.45); box-shadow: 0 0 22px rgba(186, 230, 253, 0.65); }
+  60% { transform: scale(1.01) translateX(2px); filter: brightness(1.2); }
+  100% { transform: scale(1); filter: brightness(1); }
+}
+
+.ice-shattering {
+  animation: iceBreakShake 0.26s ease-out !important;
+  border-color: rgba(224, 242, 254, 0.85) !important;
+}
+
+.ice-shattering::after {
+  opacity: 0 !important;
+}

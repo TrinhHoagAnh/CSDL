@@ -2901,6 +2901,8 @@
     let height = 0;
     const FLAKE_COUNT = 58;
     let flakes = [];
+    let shards = [];
+    let cracks = [];
 
     function resize() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -2930,6 +2932,61 @@
       }
     }
 
+    function spawnIceShatter(rect, cx, cy) {
+      if (!enabled) return;
+      const originX = cx || rect.left + rect.width / 2;
+      const originY = cy || rect.top + rect.height / 2;
+
+      // Radial crack lines flashing briefly at click point
+      const rays = [];
+      const rayCount = 7;
+      for (let i = 0; i < rayCount; i++) {
+        const ang = (Math.PI * 2 * i) / rayCount + (Math.random() - 0.5) * 0.45;
+        const len = 26 + Math.random() * 44;
+        rays.push({
+          x1: originX,
+          y1: originY,
+          xm: originX + Math.cos(ang + 0.12) * (len * 0.5),
+          ym: originY + Math.sin(ang + 0.12) * (len * 0.5),
+          x2: originX + Math.cos(ang) * len,
+          y2: originY + Math.sin(ang) * len
+        });
+      }
+      cracks.push({ rays, alpha: 0.95 });
+
+      // 26 polygonal crystalline ice shards bursting across the row
+      const count = 26;
+      for (let i = 0; i < count; i++) {
+        const sx = rect.left + Math.random() * rect.width;
+        const sy = rect.top + Math.random() * rect.height;
+        const dx = sx - originX;
+        const dy = sy - originY;
+        const dist = Math.hypot(dx, dy) || 1;
+        const burst = 2.2 + Math.random() * 4.5;
+        const size = 4 + Math.random() * 7;
+        // Generate jagged 3- or 4-vertex polygon
+        const pts = [];
+        const verts = Math.random() > 0.4 ? 3 : 4;
+        for (let v = 0; v < verts; v++) {
+          const a = (Math.PI * 2 * v) / verts + (Math.random() - 0.5) * 0.6;
+          const rad = size * (0.55 + Math.random() * 0.65);
+          pts.push([Math.cos(a) * rad, Math.sin(a) * rad]);
+        }
+        shards.push({
+          x: sx,
+          y: sy,
+          vx: (dx / dist) * burst + (Math.random() - 0.5) * 2.5,
+          vy: (dy / dist) * burst - (1.8 + Math.random() * 2.6),
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.24,
+          pts,
+          alpha: 0.95,
+          decay: 0.02 + Math.random() * 0.014
+        });
+      }
+      if (!rafId) rafId = requestAnimationFrame(draw);
+    }
+
     function draw() {
       if (!enabled || document.hidden) {
         rafId = null;
@@ -2939,6 +2996,7 @@
       const isLight = document.documentElement.getAttribute("data-theme") === "light";
       const baseColor = isLight ? "56, 189, 248" : "224, 242, 254";
 
+      // 1. Gentle snowflakes
       for (let i = 0; i < flakes.length; i++) {
         const f = flakes[i];
         f.phase += 0.012;
@@ -2957,8 +3015,91 @@
         ctx.fillStyle = `rgba(${baseColor}, ${f.opacity})`;
         ctx.fill();
       }
+
+      // 2. Radial ice crack flashes
+      for (let i = cracks.length - 1; i >= 0; i--) {
+        const c = cracks[i];
+        ctx.save();
+        ctx.strokeStyle = `rgba(224, 242, 254, ${c.alpha})`;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        for (const r of c.rays) {
+          ctx.moveTo(r.x1, r.y1);
+          ctx.lineTo(r.xm, r.ym);
+          ctx.lineTo(r.x2, r.y2);
+        }
+        ctx.stroke();
+        ctx.restore();
+        c.alpha -= 0.075;
+        if (c.alpha <= 0) cracks.splice(i, 1);
+      }
+
+      // 3. Flying crystalline ice shards
+      for (let i = shards.length - 1; i >= 0; i--) {
+        const s = shards[i];
+        s.x += s.vx;
+        s.y += s.vy;
+        s.vy += 0.28; // gravity
+        s.vx *= 0.985;
+        s.rot += s.vrot;
+        s.alpha -= s.decay;
+
+        if (s.alpha <= 0) {
+          shards.splice(i, 1);
+          continue;
+        }
+
+        ctx.save();
+        ctx.translate(s.x, s.y);
+        ctx.rotate(s.rot);
+        ctx.beginPath();
+        ctx.moveTo(s.pts[0][0], s.pts[0][1]);
+        for (let p = 1; p < s.pts.length; p++) {
+          ctx.lineTo(s.pts[p][0], s.pts[p][1]);
+        }
+        ctx.closePath();
+        ctx.fillStyle = `rgba(186, 230, 253, ${s.alpha * 0.65})`;
+        ctx.strokeStyle = `rgba(248, 250, 252, ${s.alpha * 0.95})`;
+        ctx.lineWidth = 1;
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
       rafId = requestAnimationFrame(draw);
     }
+
+    // Intercept clicks on frozen rows/KPI cards to shatter ice right before navigating!
+    document.addEventListener(
+      "click",
+      (e) => {
+        if (!enabled) return;
+        if (e.__iceBypass) return;
+        const target = e.target.closest(".dash-row, .kpi-cell, .dblab-row");
+        if (!target) return;
+
+        // Trigger shatter immediately
+        const rect = target.getBoundingClientRect();
+        target.classList.remove("ice-shattering");
+        void target.offsetWidth;
+        target.classList.add("ice-shattering");
+        spawnIceShatter(rect, e.clientX, e.clientY);
+
+        // If user clicked a navigating item (.dash-row, .kpi-cell, or button inside .dblab-row),
+        // briefly pause 230ms so the ice-shatter burst is clearly visible before switching view!
+        const actionEl = e.target.closest("button, [role='button']");
+        if (actionEl && target.contains(actionEl)) {
+          e.preventDefault();
+          e.stopPropagation();
+          setTimeout(() => {
+            const synthetic = new MouseEvent("click", { bubbles: true, cancelable: true });
+            synthetic.__iceBypass = true;
+            actionEl.dispatchEvent(synthetic);
+          }, 230);
+        }
+      },
+      true
+    );
 
     function applyWinterState() {
       document.documentElement.setAttribute("data-winter", enabled ? "on" : "off");
