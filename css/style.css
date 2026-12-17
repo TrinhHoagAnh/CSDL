@@ -1850,3 +1850,98 @@ body {
   .dblab-row { flex-direction: column; align-items: flex-start; }
   .dblab-row-actions { width: 100%; justify-content: flex-end; }
 }
+
+
+/* ================= WINTER / CHRISTMAS FROST THEME ================= */
+.snow-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 95;
+  transition: opacity 0.35s ease;
+}
+
+.frost-frame {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 90;
+  box-shadow:
+    inset 0 0 22px rgba(186, 230, 253, 0.16),
+    inset 0 0 65px rgba(125, 211, 252, 0.08),
+    inset 0 1px 0 rgba(224, 242, 254, 0.25);
+  border: 1px solid rgba(186, 230, 253, 0.16);
+  background:
+    radial-gradient(circle at 0% 0%, rgba(186, 230, 253, 0.14) 0%, transparent 22%),
+    radial-gradient(circle at 100% 0%, rgba(186, 230, 253, 0.14) 0%, transparent 22%),
+    radial-gradient(circle at 0% 100%, rgba(186, 230, 253, 0.12) 0%, transparent 22%),
+    radial-gradient(circle at 100% 100%, rgba(186, 230, 253, 0.12) 0%, transparent 22%);
+  transition: opacity 0.35s ease;
+}
+
+[data-theme="light"] .frost-frame {
+  box-shadow:
+    inset 0 0 26px rgba(14, 165, 233, 0.14),
+    inset 0 0 70px rgba(56, 189, 248, 0.06);
+  border-color: rgba(14, 165, 233, 0.22);
+  background:
+    radial-gradient(circle at 0% 0%, rgba(186, 230, 253, 0.32) 0%, transparent 20%),
+    radial-gradient(circle at 100% 0%, rgba(186, 230, 253, 0.32) 0%, transparent 20%),
+    radial-gradient(circle at 0% 100%, rgba(186, 230, 253, 0.26) 0%, transparent 20%),
+    radial-gradient(circle at 100% 100%, rgba(186, 230, 253, 0.26) 0%, transparent 20%);
+}
+
+[data-winter="off"] .snow-canvas,
+[data-winter="off"] .frost-frame {
+  opacity: 0;
+}
+
+.winter-flake {
+  color: #7dd3fc;
+  font-size: 13px;
+  margin-left: 2px;
+  display: inline-block;
+  text-shadow: 0 0 8px rgba(125, 211, 252, 0.65);
+}
+
+.winter-pill {
+  border-color: rgba(186, 230, 253, 0.26);
+  box-shadow: inset 0 1px 0 rgba(224, 242, 254, 0.18), 0 0 12px rgba(56, 189, 248, 0.08);
+}
+
+/* Subtle icy frosted edge sheen on cards, panels, KPI bar & sidebar */
+html:not([data-winter="off"]) .kpi-strip,
+html:not([data-winter="off"]) .dash-panel,
+html:not([data-winter="off"]) .stat-box,
+html:not([data-winter="off"]) .dblab-row,
+html:not([data-winter="off"]) .card,
+html:not([data-winter="off"]) .question-card,
+html:not([data-winter="off"]) .theory-card,
+html:not([data-winter="off"]) .judge-card,
+html:not([data-winter="off"]) .judge-sidebar,
+html:not([data-winter="off"]) .nav-panel,
+html:not([data-winter="off"]) .result-hero {
+  border-color: color-mix(in srgb, #bae6fd 22%, var(--border));
+  box-shadow:
+    inset 0 1px 0 rgba(224, 242, 254, 0.14),
+    0 0 16px rgba(125, 211, 252, 0.04);
+}
+
+html:not([data-winter="off"]) .dblab-row:hover,
+html:not([data-winter="off"]) .card:hover,
+html:not([data-winter="off"]) .kpi-cell:hover {
+  border-color: color-mix(in srgb, #bae6fd 38%, var(--border));
+  box-shadow:
+    inset 0 1px 0 rgba(224, 242, 254, 0.24),
+    0 0 18px rgba(125, 211, 252, 0.09);
+}
+
+html:not([data-winter="off"]) .sidebar {
+  border-right-color: color-mix(in srgb, #bae6fd 20%, var(--border));
+}
+
+html:not([data-winter="off"]) .topbar {
+  border-bottom-color: color-mix(in srgb, #bae6fd 20%, var(--border));
+}

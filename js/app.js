@@ -2852,7 +2852,117 @@
     }
   }
 
+  /* ================= GENTLE WINTER SNOWFALL & FROST TOGGLE ================= */
+  function initWinterSnow() {
+    const WINTER_KEY = "csdl_nhom5_winter";
+    const canvas = document.getElementById("snow-canvas");
+    const toggleBtn = document.getElementById("snow-toggle");
+    const labelEl = document.getElementById("snow-label");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    let enabled = localStorage.getItem(WINTER_KEY) !== "off";
+    let rafId = null;
+    let width = 0;
+    let height = 0;
+    const FLAKE_COUNT = 58;
+    let flakes = [];
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function createFlake(randomY) {
+      return {
+        x: Math.random() * (width || window.innerWidth),
+        y: randomY ? Math.random() * (height || window.innerHeight) : -8,
+        r: 1 + Math.random() * 2.4,
+        speed: 0.35 + Math.random() * 0.75,
+        drift: (Math.random() - 0.5) * 0.35,
+        phase: Math.random() * Math.PI * 2,
+        opacity: 0.28 + Math.random() * 0.52
+      };
+    }
+
+    function seedFlakes() {
+      flakes = [];
+      for (let i = 0; i < FLAKE_COUNT; i++) {
+        flakes.push(createFlake(true));
+      }
+    }
+
+    function draw() {
+      if (!enabled || document.hidden) {
+        rafId = null;
+        return;
+      }
+      ctx.clearRect(0, 0, width, height);
+      const isLight = document.documentElement.getAttribute("data-theme") === "light";
+      const baseColor = isLight ? "56, 189, 248" : "224, 242, 254";
+
+      for (let i = 0; i < flakes.length; i++) {
+        const f = flakes[i];
+        f.phase += 0.012;
+        f.y += f.speed;
+        f.x += Math.sin(f.phase) * 0.45 + f.drift;
+
+        if (f.y > height + 8) {
+          flakes[i] = createFlake(false);
+          continue;
+        }
+        if (f.x < -10) f.x = width + 10;
+        if (f.x > width + 10) f.x = -10;
+
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${baseColor}, ${f.opacity})`;
+        ctx.fill();
+      }
+      rafId = requestAnimationFrame(draw);
+    }
+
+    function applyWinterState() {
+      document.documentElement.setAttribute("data-winter", enabled ? "on" : "off");
+      if (labelEl) labelEl.textContent = enabled ? "Tuyết rơi: Bật" : "Tuyết rơi: Tắt";
+      if (enabled) {
+        if (!rafId) rafId = requestAnimationFrame(draw);
+      } else {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        ctx.clearRect(0, 0, width, height);
+      }
+    }
+
+    resize();
+    seedFlakes();
+    window.addEventListener("resize", resize);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && enabled && !rafId) {
+        rafId = requestAnimationFrame(draw);
+      }
+    });
+
+    if (toggleBtn) {
+      toggleBtn.addEventListener("click", () => {
+        enabled = !enabled;
+        localStorage.setItem(WINTER_KEY, enabled ? "on" : "off");
+        applyWinterState();
+      });
+    }
+
+    applyWinterState();
+  }
+
   window.__csdlNav = navigate;
   initTheme();
   render();
+  initWinterSnow();
 })();
