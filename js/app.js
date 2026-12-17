@@ -67,6 +67,10 @@
     judgeShowHint: false,
     judgeShowSolution: false,
     judgeLastRun: null, // { mode: 'run'|'grade', pass: bool, message: string, userRows, expectedRows, error }
+    // DSA (INT1306) state
+    dsaSectionId: "overview",
+    dsaLangMode: "both", // cpp | python | both
+    dsaSearch: "",
     // Chapter quiz state
     quizQuestions: [],
     quizIndex: 0,
@@ -109,11 +113,12 @@
           examBest: parsed.examBest || {},
           bank350Best: parsed.bank350Best || {},
           sqlSolved: parsed.sqlSolved || {},
-          sqlCode: parsed.sqlCode || {}
+          sqlCode: parsed.sqlCode || {},
+          dsaDone: parsed.dsaDone || {}
         };
       }
     } catch (_) {}
-    return { chapterAnswers: {}, chapterFlags: {}, examBest: {}, bank350Best: {}, sqlSolved: {}, sqlCode: {} };
+    return { chapterAnswers: {}, chapterFlags: {}, examBest: {}, bank350Best: {}, sqlSolved: {}, sqlCode: {}, dsaDone: {} };
   }
 
   function saveProgress() {
@@ -161,7 +166,7 @@
   if (sidebarResetBtn) {
     sidebarResetBtn.addEventListener("click", () => {
       if (confirm("Xóa toàn bộ tiến độ làm bài và điểm số đã lưu?")) {
-        progress = { chapterAnswers: {}, chapterFlags: {}, examBest: {}, bank350Best: {}, sqlSolved: {}, sqlCode: {} };
+        progress = { chapterAnswers: {}, chapterFlags: {}, examBest: {}, bank350Best: {}, sqlSolved: {}, sqlCode: {}, dsaDone: {} };
         saveProgress();
         render();
       }
@@ -248,7 +253,8 @@
         "exam-result": ["Thi lý thuyết", "Kết quả"],
         bank350: ["Bộ 350 câu", "10 Đề riêng"],
         "bank350-run": ["Bộ 350 câu", "Đang làm bài"],
-        "bank350-result": ["Bộ 350 câu", "Kết quả"]
+        "bank350-result": ["Bộ 350 câu", "Kết quả"],
+        dsa: ["DSA (INT1306)", "Ôn thi 9+ (C++ & Python)"]
       };
       const parts = titles[state.view] || ["Trang chủ"];
       crumbEl.innerHTML = `
@@ -587,7 +593,7 @@
     if (resetBtn) {
       resetBtn.addEventListener("click", () => {
         if (confirm("Xóa toàn bộ tiến độ làm bài và điểm số đã lưu?")) {
-          progress = { chapterAnswers: {}, chapterFlags: {}, examBest: {}, bank350Best: {}, sqlSolved: {}, sqlCode: {} };
+          progress = { chapterAnswers: {}, chapterFlags: {}, examBest: {}, bank350Best: {}, sqlSolved: {}, sqlCode: {}, dsaDone: {} };
           saveProgress();
           render();
         }
@@ -2763,6 +2769,357 @@
     );
   }
 
+  /* ================= DSA (INT1306) KNOWLEDGE HUB ================= */
+  function getDsaSections() {
+    return window.DSA_SECTIONS || [];
+  }
+
+  function highlightDsaCode(code, lang) {
+    const src = String(code || "");
+    const cppKw = new Set([
+      "using", "namespace", "const", "void", "return", "if", "else", "for", "while",
+      "break", "continue", "struct", "class", "auto", "new", "delete", "true", "false",
+      "nullptr", "public", "private", "do", "switch", "case", "default"
+    ]);
+    const cppType = new Set([
+      "int", "long", "ll", "bool", "char", "string", "vector", "pair", "queue",
+      "stack", "priority_queue", "unordered_map", "map", "set", "greater", "deque"
+    ]);
+    const pyKw = new Set([
+      "import", "from", "def", "class", "return", "if", "elif", "else", "for", "in",
+      "while", "break", "continue", "and", "or", "not", "is", "None", "True", "False",
+      "nonlocal", "global", "pass", "lambda", "with", "as", "try", "except"
+    ]);
+    const pyType = new Set([
+      "int", "str", "len", "range", "min", "max", "sorted", "map", "list",
+      "dict", "set", "deque", "print", "enumerate", "float", "bool", "tuple", "sum"
+    ]);
+
+    const tokenRe =
+      lang === "cpp"
+        ? /(\/\/[^\n]*|\/\*[\s\S]*?\*\/|^\s*#\w+[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b\d+(?:\.\d+)?\b|\b[A-Za-z_][A-Za-z0-9_]*\b)/gm
+        : /(#[^\n]*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b\d+(?:\.\d+)?\b|\b[A-Za-z_][A-Za-z0-9_]*\b)/g;
+
+    let out = "";
+    let last = 0;
+    let m;
+    while ((m = tokenRe.exec(src)) !== null) {
+      out += esc(src.slice(last, m.index));
+      const tok = m[0];
+      if (lang === "cpp") {
+        if (tok.startsWith("//") || tok.startsWith("/*")) {
+          out += `<span class="tok-com">${esc(tok)}</span>`;
+        } else if (tok.trimStart().startsWith("#")) {
+          out += `<span class="tok-prep">${esc(tok)}</span>`;
+        } else if (tok.startsWith('"') || tok.startsWith("'")) {
+          out += `<span class="tok-str">${esc(tok)}</span>`;
+        } else if (/^\d/.test(tok)) {
+          out += `<span class="tok-num">${esc(tok)}</span>`;
+        } else if (cppKw.has(tok)) {
+          out += `<span class="tok-kw">${esc(tok)}</span>`;
+        } else if (cppType.has(tok)) {
+          out += `<span class="tok-type">${esc(tok)}</span>`;
+        } else {
+          out += esc(tok);
+        }
+      } else {
+        if (tok.startsWith("#")) {
+          out += `<span class="tok-com">${esc(tok)}</span>`;
+        } else if (tok.startsWith('"') || tok.startsWith("'")) {
+          out += `<span class="tok-str">${esc(tok)}</span>`;
+        } else if (/^\d/.test(tok)) {
+          out += `<span class="tok-num">${esc(tok)}</span>`;
+        } else if (pyKw.has(tok)) {
+          out += `<span class="tok-kw">${esc(tok)}</span>`;
+        } else if (pyType.has(tok)) {
+          out += `<span class="tok-type">${esc(tok)}</span>`;
+        } else {
+          out += esc(tok);
+        }
+      }
+      last = tokenRe.lastIndex;
+    }
+    out += esc(src.slice(last));
+    return out;
+  }
+
+  function renderDsaCodePair(cpp, python, labelPrefix = "") {
+    const mode = state.dsaLangMode;
+    const showCpp = (mode === "cpp" || mode === "both") && cpp;
+    const showPy = (mode === "python" || mode === "both") && python;
+    if (!showCpp && !showPy) return "";
+
+    const blocks = [];
+    if (showCpp) {
+      const idx = sqlCopyStore.length;
+      sqlCopyStore.push(cpp);
+      blocks.push(`
+        <div class="sql-code-block" style="margin:0">
+          <div class="sql-code-head">
+            <span class="sql-code-lang">${ICONS.code} C++ ${labelPrefix ? `• ${esc(labelPrefix)}` : ""}</span>
+            <button class="sql-copy-btn" data-copy-sql="${idx}">${ICONS.copy} <span>Sao chép</span></button>
+          </div>
+          <pre class="sql-code-pre"><code>${highlightDsaCode(cpp, "cpp")}</code></pre>
+        </div>
+      `);
+    }
+    if (showPy) {
+      const idx = sqlCopyStore.length;
+      sqlCopyStore.push(python);
+      blocks.push(`
+        <div class="sql-code-block" style="margin:0">
+          <div class="sql-code-head">
+            <span class="sql-code-lang">${ICONS.code} Python ${labelPrefix ? `• ${esc(labelPrefix)}` : ""}</span>
+            <button class="sql-copy-btn" data-copy-sql="${idx}">${ICONS.copy} <span>Sao chép</span></button>
+          </div>
+          <pre class="sql-code-pre"><code>${highlightDsaCode(python, "python")}</code></pre>
+        </div>
+      `);
+    }
+    return `<div class="dsa-code-grid ${showCpp && showPy ? "is-both" : ""}">${blocks.join("")}</div>`;
+  }
+
+  function renderDsaProblemCard(p) {
+    const isDone = !!progress.dsaDone[p.id];
+    const recCls = p.recommended === "cpp" ? "cpp" : p.recommended === "python" ? "python" : "both";
+    return `
+      <article class="dsa-problem-card ${isDone ? "is-done" : ""}">
+        <div class="dsa-block-head">
+          <div>
+            <div class="sql-ex-badges">
+              <span class="badge ${recCls}">${esc(p.recommendText || p.recommended || "C++ / Python")}</span>
+              ${p.complexity ? `<span class="pill">${esc(p.complexity)}</span>` : ""}
+              ${isDone ? `<span class="pill pill-easy"><span class="pill-dot"></span>Đã nắm vững</span>` : ""}
+            </div>
+            <h3 class="dsa-block-title">${esc(p.title)}</h3>
+          </div>
+          <button class="btn ${isDone ? "btn-outline" : "btn-primary"} btn-sm" data-dsa-done="${esc(p.id)}">
+            ${isDone ? `${ICONS.check} Đã nắm vững` : "Đánh dấu đã hiểu"}
+          </button>
+        </div>
+
+        ${p.meaning ? `<p class="card-desc" style="margin-bottom:10px">${p.meaning}</p>` : ""}
+
+        ${
+          p.howItWorks && p.howItWorks.length
+            ? `<div class="dsa-html"><strong>Cách hoạt động:</strong><ul>${p.howItWorks.map((item) => `<li>${item}</li>`).join("")}</ul></div>`
+            : ""
+        }
+
+        ${p.langNote ? `<div class="dsa-note-box"><strong>Lưu ý chọn ngôn ngữ:</strong> ${p.langNote}</div>` : ""}
+
+        ${renderDsaCodePair(p.cpp, p.python)}
+
+        ${
+          p.pitfalls && p.pitfalls.length
+            ? `<div class="dsa-pitfall-box"><strong>Lỗi dễ gặp (WA / TLE / RE):</strong><ul>${p.pitfalls.map((pf) => `<li>${pf}</li>`).join("")}</ul></div>`
+            : ""
+        }
+      </article>
+    `;
+  }
+
+  function renderDsaView() {
+    const sections = getDsaSections();
+    if (!sections.length) {
+      root.innerHTML = `<div class="loading-state">Không tìm thấy dữ liệu DSA (INT1306).</div>`;
+      return;
+    }
+    sqlCopyStore = [];
+
+    let totalProbs = 0;
+    let doneProbs = 0;
+    sections.forEach((sec) => {
+      (sec.problems || []).forEach((p) => {
+        totalProbs++;
+        if (progress.dsaDone[p.id]) doneProbs++;
+      });
+    });
+    const pct = totalProbs ? Math.round((doneProbs / totalProbs) * 100) : 0;
+
+    const activeSec = sections.find((s) => s.id === state.dsaSectionId) || sections[0];
+    state.dsaSectionId = activeSec.id;
+    const q = (state.dsaSearch || "").trim().toLowerCase();
+
+    let bodyHtml = "";
+    if (q) {
+      const matched = [];
+      sections.forEach((sec) => {
+        (sec.problems || []).forEach((p) => {
+          const hay = `${p.title} ${p.meaning || ""} ${sec.navTitle}`.toLowerCase();
+          if (hay.includes(q)) matched.push({ sec, p });
+        });
+      });
+      bodyHtml = `
+        <div class="section-head" style="margin-top:6px">
+          <h2>Kết quả tìm kiếm "${esc(state.dsaSearch)}" (${matched.length} bài)</h2>
+          <button class="btn btn-outline btn-sm" id="dsa-clear-search">Xóa tìm kiếm</button>
+        </div>
+        ${
+          matched.length
+            ? matched.map(({ p }) => renderDsaProblemCard(p)).join("")
+            : `<div class="card"><p class="card-desc">Không tìm thấy thuật toán hoặc bài tập nào khớp với từ khóa.</p></div>`
+        }
+      `;
+    } else {
+      bodyHtml = `
+        <div class="dsa-header-card">
+          <span class="pill pill-medium">${esc(activeSec.badge || "INT1306")}</span>
+          <h2>${esc(activeSec.title)}</h2>
+          <p>${esc(activeSec.description || "")}</p>
+          ${
+            activeSec.chips && activeSec.chips.length
+              ? `<div class="dsa-chips">${activeSec.chips.map((c) => `<span class="pill">${esc(c)}</span>`).join("")}</div>`
+              : ""
+          }
+        </div>
+
+        ${(activeSec.theoryBlocks || [])
+          .map(
+            (b) => `
+          <section class="dsa-theory-card">
+            <div class="dsa-block-head">
+              <h3 class="dsa-block-title">${esc(b.title)}</h3>
+              ${b.tag ? `<span class="pill">${esc(b.tag)}</span>` : ""}
+            </div>
+            <div class="dsa-html">${b.html || ""}</div>
+            ${
+              b.visualHtml
+                ? `<div class="dsa-visual-box">${b.visualTitle ? `<div class="dsa-visual-title">${b.visualTitle}</div>` : ""}${b.visualHtml}</div>`
+                : ""
+            }
+            ${b.codeCaption ? `<div class="section-sub" style="margin-top:10px">${esc(b.codeCaption)}</div>` : ""}
+            ${renderDsaCodePair(b.cpp, b.python)}
+          </section>
+        `
+          )
+          .join("")}
+
+        ${activeSec.customHtml ? `<section class="dsa-theory-card">${activeSec.customHtml}</section>` : ""}
+
+        ${
+          activeSec.problems && activeSec.problems.length
+            ? `
+          <div class="section-head">
+            <h2>Bài tập kinh điển &amp; Code mẫu (${activeSec.problems.length} bài)</h2>
+          </div>
+          ${activeSec.problems.map(renderDsaProblemCard).join("")}
+        `
+            : ""
+        }
+      `;
+    }
+
+    root.innerHTML = `
+      <div class="stat-box-grid">
+        <div class="stat-box">
+          <div>
+            <div class="stat-box-label">Chuyên đề DSA</div>
+            <div class="stat-box-val">${sections.length}</div>
+          </div>
+          <span class="stat-box-icon">${ICONS.layers}</span>
+        </div>
+        <div class="stat-box">
+          <div>
+            <div class="stat-box-label">Bài kinh điển</div>
+            <div class="stat-box-val">${totalProbs}</div>
+          </div>
+          <span class="stat-box-icon is-blue">${ICONS.code}</span>
+        </div>
+        <div class="stat-box">
+          <div>
+            <div class="stat-box-label">Đã nắm vững</div>
+            <div class="stat-box-val">${doneProbs}/${totalProbs}</div>
+          </div>
+          <span class="stat-box-icon is-green">${ICONS.checkCircle}</span>
+        </div>
+        <div class="stat-box">
+          <div>
+            <div class="stat-box-label">Tiến độ mục tiêu 9+</div>
+            <div class="stat-box-val">${pct}%</div>
+          </div>
+          <span class="stat-box-icon is-amber">${ICONS.trophy}</span>
+        </div>
+      </div>
+
+      <div class="list-toolbar">
+        <div class="search-box">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input class="search-input" id="dsa-search-input" type="text" placeholder="Tìm thuật toán, bài kinh điển (vd: BFS, Dijkstra, Quy hoạch động, AVL)..." value="${esc(state.dsaSearch || "")}" />
+        </div>
+        <div class="sql-mode-tabs">
+          <button class="sql-mode-btn ${state.dsaLangMode === "cpp" ? "active" : ""}" data-dsa-lang="cpp">C++</button>
+          <button class="sql-mode-btn ${state.dsaLangMode === "python" ? "active" : ""}" data-dsa-lang="python">Python</button>
+          <button class="sql-mode-btn ${state.dsaLangMode === "both" ? "active" : ""}" data-dsa-lang="both">Song song</button>
+        </div>
+      </div>
+
+      <div class="dsa-section-tabs">
+        ${sections
+          .map((sec) => {
+            const probs = sec.problems || [];
+            const secDone = probs.filter((p) => progress.dsaDone[p.id]).length;
+            return `
+              <button class="filter-tab ${!q && sec.id === activeSec.id ? "active" : ""}" data-dsa-sec="${esc(sec.id)}">
+                ${esc(sec.navNum)}. ${esc(sec.navTitle)} (${secDone}/${probs.length})
+              </button>
+            `;
+          })
+          .join("")}
+      </div>
+
+      ${bodyHtml}
+    `;
+
+    root.querySelectorAll("[data-dsa-sec]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.dsaSearch = "";
+        state.dsaSectionId = btn.dataset.dsaSec;
+        renderDsaView();
+      });
+    });
+
+    root.querySelectorAll("[data-dsa-lang]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.dsaLangMode = btn.dataset.dsaLang;
+        renderDsaView();
+      });
+    });
+
+    root.querySelectorAll("[data-dsa-done]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.dataset.dsaDone;
+        progress.dsaDone[id] = !progress.dsaDone[id];
+        saveProgress();
+        renderDsaView();
+      });
+    });
+
+    const dsaSearch = document.getElementById("dsa-search-input");
+    if (dsaSearch) {
+      dsaSearch.addEventListener("input", () => {
+        state.dsaSearch = dsaSearch.value;
+        const pos = dsaSearch.selectionStart;
+        renderDsaView();
+        const nextIn = document.getElementById("dsa-search-input");
+        if (nextIn) {
+          nextIn.focus();
+          nextIn.setSelectionRange(pos, pos);
+        }
+      });
+    }
+
+    const clrBtn = document.getElementById("dsa-clear-search");
+    if (clrBtn) {
+      clrBtn.addEventListener("click", () => {
+        state.dsaSearch = "";
+        renderDsaView();
+      });
+    }
+
+    bindSqlCopyButtons();
+  }
+
   /* ================= KEYBOARD SHORTCUTS ================= */
   window.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
@@ -2834,6 +3191,9 @@
         break;
       case "bank350-result":
         renderBank350Result();
+        break;
+      case "dsa":
+        renderDsaView();
         break;
       case "theory":
         renderTheory();
