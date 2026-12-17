@@ -2929,7 +2929,7 @@
 
     function applyWinterState() {
       document.documentElement.setAttribute("data-winter", enabled ? "on" : "off");
-      if (labelEl) labelEl.textContent = enabled ? "Tuyết rơi: Bật" : "Tuyết rơi: Tắt";
+      if (labelEl) labelEl.textContent = enabled ? "Giáng Sinh: Bật" : "Giáng Sinh: Tắt";
       if (enabled) {
         if (!rafId) rafId = requestAnimationFrame(draw);
       } else {
