@@ -2889,6 +2889,7 @@
   function initWinterSnow() {
     const WINTER_KEY = "csdl_nhom5_winter";
     const canvas = document.getElementById("snow-canvas");
+    const sleighEl = document.getElementById("santa-sleigh");
     const toggleBtn = document.getElementById("snow-toggle");
     const labelEl = document.getElementById("snow-label");
     if (!canvas) return;
@@ -2897,31 +2898,49 @@
 
     let enabled = localStorage.getItem(WINTER_KEY) !== "off";
     let rafId = null;
+    let lastTs = 0;
     let width = 0;
     let height = 0;
-    const FLAKE_COUNT = 58;
+    const FLAKE_COUNT = 52;
     let flakes = [];
     let shards = [];
     let cracks = [];
+    let gifts = [];
+
+    // Smooth Santa Sleigh state
+    const GRADES = [
+      { label: "A+", bg: "#dc2626", ribbon: "#fbbf24", text: "#ffffff" },
+      { label: "A", bg: "#16a34a", ribbon: "#fde047", text: "#ffffff" },
+      { label: "A+", bg: "#e11d48", ribbon: "#fef08a", text: "#ffffff" },
+      { label: "B+", bg: "#0284c7", ribbon: "#e0f2fe", text: "#ffffff" },
+      { label: "A", bg: "#059669", ribbon: "#fde68a", text: "#ffffff" },
+      { label: "B", bg: "#7c3aed", ribbon: "#fde68a", text: "#ffffff" }
+    ];
+    let santa = {
+      x: 280,
+      dir: 1, // 1 = right, -1 = left
+      speed: 95, // px/sec
+      bobPhase: 0,
+      dropTimer: 0.9
+    };
 
     function resize() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      // DPR = 1 keeps fullscreen canvas 4x lighter -> buttery 60fps with zero lag
       width = window.innerWidth;
       height = window.innerHeight;
-      canvas.width = Math.floor(width * dpr);
-      canvas.height = Math.floor(height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      canvas.width = width;
+      canvas.height = height;
     }
 
     function createFlake(randomY) {
       return {
         x: Math.random() * (width || window.innerWidth),
         y: randomY ? Math.random() * (height || window.innerHeight) : -8,
-        r: 1 + Math.random() * 2.4,
-        speed: 0.35 + Math.random() * 0.75,
-        drift: (Math.random() - 0.5) * 0.35,
+        r: 1.1 + Math.random() * 2.2,
+        speed: 1.35 + Math.random() * 1.85,
+        drift: (Math.random() - 0.5) * 0.55,
         phase: Math.random() * Math.PI * 2,
-        opacity: 0.28 + Math.random() * 0.52
+        opacity: 0.35 + Math.random() * 0.52
       };
     }
 
@@ -2932,17 +2951,30 @@
       }
     }
 
+    function spawnGradeGift(x, y) {
+      const g = GRADES[Math.floor(Math.random() * GRADES.length)];
+      gifts.push({
+        x,
+        y,
+        vx: (Math.random() - 0.5) * 18,
+        vy: 38 + Math.random() * 20,
+        swayPhase: Math.random() * Math.PI * 2,
+        alpha: 1,
+        life: 0,
+        grade: g
+      });
+      if (gifts.length > 14) gifts.shift();
+    }
+
     function spawnIceShatter(rect, cx, cy) {
       if (!enabled) return;
       const originX = cx || rect.left + rect.width / 2;
       const originY = cy || rect.top + rect.height / 2;
 
-      // Radial crack lines flashing briefly at click point
       const rays = [];
-      const rayCount = 7;
-      for (let i = 0; i < rayCount; i++) {
-        const ang = (Math.PI * 2 * i) / rayCount + (Math.random() - 0.5) * 0.45;
-        const len = 26 + Math.random() * 44;
+      for (let i = 0; i < 6; i++) {
+        const ang = (Math.PI * 2 * i) / 6 + (Math.random() - 0.5) * 0.45;
+        const len = 24 + Math.random() * 38;
         rays.push({
           x1: originX,
           y1: originY,
@@ -2952,56 +2984,60 @@
           y2: originY + Math.sin(ang) * len
         });
       }
-      cracks.push({ rays, alpha: 0.95 });
+      cracks.push({ rays, alpha: 0.9 });
 
-      // 26 polygonal crystalline ice shards bursting across the row
-      const count = 26;
-      for (let i = 0; i < count; i++) {
+      for (let i = 0; i < 18; i++) {
         const sx = rect.left + Math.random() * rect.width;
         const sy = rect.top + Math.random() * rect.height;
         const dx = sx - originX;
         const dy = sy - originY;
         const dist = Math.hypot(dx, dy) || 1;
-        const burst = 2.2 + Math.random() * 4.5;
-        const size = 4 + Math.random() * 7;
-        // Generate jagged 3- or 4-vertex polygon
+        const burst = 2.6 + Math.random() * 4.2;
+        const size = 4 + Math.random() * 6;
         const pts = [];
-        const verts = Math.random() > 0.4 ? 3 : 4;
-        for (let v = 0; v < verts; v++) {
-          const a = (Math.PI * 2 * v) / verts + (Math.random() - 0.5) * 0.6;
-          const rad = size * (0.55 + Math.random() * 0.65);
+        for (let v = 0; v < 3; v++) {
+          const a = (Math.PI * 2 * v) / 3 + (Math.random() - 0.5) * 0.5;
+          const rad = size * (0.6 + Math.random() * 0.5);
           pts.push([Math.cos(a) * rad, Math.sin(a) * rad]);
         }
         shards.push({
           x: sx,
           y: sy,
-          vx: (dx / dist) * burst + (Math.random() - 0.5) * 2.5,
-          vy: (dy / dist) * burst - (1.8 + Math.random() * 2.6),
+          vx: (dx / dist) * burst + (Math.random() - 0.5) * 2.2,
+          vy: (dy / dist) * burst - (2.0 + Math.random() * 2.4),
           rot: Math.random() * Math.PI * 2,
-          vrot: (Math.random() - 0.5) * 0.24,
+          vrot: (Math.random() - 0.5) * 0.22,
           pts,
           alpha: 0.95,
-          decay: 0.02 + Math.random() * 0.014
+          decay: 0.025 + Math.random() * 0.015
         });
       }
-      if (!rafId) rafId = requestAnimationFrame(draw);
+      if (!rafId) {
+        lastTs = performance.now();
+        rafId = requestAnimationFrame(draw);
+      }
     }
 
-    function draw() {
+    function draw(ts) {
       if (!enabled || document.hidden) {
         rafId = null;
         return;
       }
+      const dt = Math.min(0.05, Math.max(0.008, (ts - (lastTs || ts)) / 1000));
+      const frameScale = dt * 60;
+      lastTs = ts;
+
       ctx.clearRect(0, 0, width, height);
       const isLight = document.documentElement.getAttribute("data-theme") === "light";
       const baseColor = isLight ? "56, 189, 248" : "224, 242, 254";
 
-      // 1. Gentle snowflakes
+      // 1. Faster, smooth snowflakes
+      ctx.fillStyle = `rgba(${baseColor}, 0.72)`;
       for (let i = 0; i < flakes.length; i++) {
         const f = flakes[i];
-        f.phase += 0.012;
-        f.y += f.speed;
-        f.x += Math.sin(f.phase) * 0.45 + f.drift;
+        f.phase += 0.02 * frameScale;
+        f.y += f.speed * frameScale;
+        f.x += (Math.sin(f.phase) * 0.55 + f.drift) * frameScale;
 
         if (f.y > height + 8) {
           flakes[i] = createFlake(false);
@@ -3010,13 +3046,112 @@
         if (f.x < -10) f.x = width + 10;
         if (f.x > width + 10) f.x = -10;
 
+        ctx.globalAlpha = f.opacity;
         ctx.beginPath();
         ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(${baseColor}, ${f.opacity})`;
         ctx.fill();
       }
+      ctx.globalAlpha = 1;
 
-      // 2. Radial ice crack flashes
+      // 2. Smooth Santa & Reindeer Sleigh gliding across bottom space
+      if (sleighEl) {
+        const minX = width > 768 ? 250 : 12;
+        const maxX = Math.max(minX + 40, width - 190);
+        santa.x += santa.dir * santa.speed * dt;
+        if (santa.x >= maxX) {
+          santa.x = maxX;
+          santa.dir = -1;
+        } else if (santa.x <= minX) {
+          santa.x = minX;
+          santa.dir = 1;
+        }
+        santa.bobPhase += dt * 3.2;
+        const sleighY = height - 118 + Math.sin(santa.bobPhase) * 6;
+        sleighEl.style.transform = `translate3d(${santa.x.toFixed(1)}px, ${sleighY.toFixed(1)}px, 0) scaleX(${santa.dir})`;
+
+        // Drop Grade Gifts (A+, A, B+, B) periodically from Santa's sack
+        santa.dropTimer -= dt;
+        if (santa.dropTimer <= 0) {
+          santa.dropTimer = 1.45 + Math.random() * 0.85;
+          const sackX = santa.dir === 1 ? santa.x + 30 : santa.x + 134;
+          spawnGradeGift(sackX, sleighY + 34);
+        }
+      }
+
+      // 3. Falling Grade Gift Boxes (A+, A, B+, B)
+      if (gifts.length > 0) {
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.font = '700 12px "Inter", system-ui, sans-serif';
+        for (let i = gifts.length - 1; i >= 0; i--) {
+          const g = gifts[i];
+          g.life += dt;
+          g.swayPhase += dt * 3.4;
+          g.x += (g.vx + Math.sin(g.swayPhase) * 14) * dt;
+          g.y += g.vy * dt;
+
+          const floorY = height - 22;
+          if (g.y >= floorY) {
+            g.y = floorY;
+            g.vy = 0;
+            g.vx *= 0.9;
+            g.alpha -= dt * 1.1;
+          } else if (g.life > 3.2) {
+            g.alpha -= dt * 0.9;
+          }
+
+          if (g.alpha <= 0) {
+            gifts.splice(i, 1);
+            continue;
+          }
+
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, g.alpha);
+          ctx.translate(g.x, g.y);
+
+          // Tiny parachute dome while falling
+          if (g.vy > 0) {
+            ctx.strokeStyle = "rgba(224,242,254,0.55)";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(-10, -14);
+            ctx.lineTo(-5, -10);
+            ctx.moveTo(10, -14);
+            ctx.lineTo(5, -10);
+            ctx.stroke();
+
+            ctx.fillStyle = "rgba(224,242,254,0.28)";
+            ctx.beginPath();
+            ctx.arc(0, -14, 11, Math.PI, 0);
+            ctx.fill();
+          }
+
+          // Gift Box Body (26x22)
+          const bw = 28;
+          const bh = 22;
+          ctx.fillStyle = g.grade.bg;
+          ctx.beginPath();
+          ctx.roundRect(-bw / 2, -bh / 2, bw, bh, 5);
+          ctx.fill();
+
+          // Ribbon cross
+          ctx.fillStyle = g.grade.ribbon;
+          ctx.fillRect(-1.5, -bh / 2, 3, bh);
+          ctx.fillRect(-bw / 2, -bh / 2, bw, 3);
+
+          // Grade Badge Text (A+, A, B+, B)
+          ctx.fillStyle = "rgba(9,12,20,0.42)";
+          ctx.beginPath();
+          ctx.roundRect(-11, -7, 22, 14, 3);
+          ctx.fill();
+
+          ctx.fillStyle = g.grade.text;
+          ctx.fillText(g.grade.label, 0, 1);
+          ctx.restore();
+        }
+      }
+
+      // 4. Radial ice crack flashes
       for (let i = cracks.length - 1; i >= 0; i--) {
         const c = cracks[i];
         ctx.save();
@@ -3030,19 +3165,19 @@
         }
         ctx.stroke();
         ctx.restore();
-        c.alpha -= 0.075;
+        c.alpha -= 0.08 * frameScale;
         if (c.alpha <= 0) cracks.splice(i, 1);
       }
 
-      // 3. Flying crystalline ice shards
+      // 5. Flying crystalline ice shards
       for (let i = shards.length - 1; i >= 0; i--) {
         const s = shards[i];
-        s.x += s.vx;
-        s.y += s.vy;
-        s.vy += 0.28; // gravity
+        s.x += s.vx * frameScale;
+        s.y += s.vy * frameScale;
+        s.vy += 0.3 * frameScale;
         s.vx *= 0.985;
-        s.rot += s.vrot;
-        s.alpha -= s.decay;
+        s.rot += s.vrot * frameScale;
+        s.alpha -= s.decay * frameScale;
 
         if (s.alpha <= 0) {
           shards.splice(i, 1);

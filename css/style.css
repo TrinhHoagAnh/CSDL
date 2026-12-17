@@ -2138,29 +2138,28 @@ html:not([data-winter="off"]) .topbar {
   gap: 4px;
 }
 
-/* Snow cap & tiny crystal icicles resting on top of KPI strip & 3 panels */
+/* Snow cap resting on top of KPI strip & 3 panels (zero drop-shadow filter for 60fps) */
 html:not([data-winter="off"]) .kpi-strip::before,
 html:not([data-winter="off"]) .dash-panel::before {
   content: "";
   position: absolute;
-  top: -3px;
+  top: -2px;
   left: 14px;
   right: 14px;
-  height: 6px;
+  height: 4px;
   pointer-events: none;
   z-index: 4;
   border-radius: 99px;
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(224, 242, 254, 0.72) 10%,
-    rgba(248, 250, 252, 0.92) 28%,
-    rgba(186, 230, 253, 0.55) 48%,
-    rgba(248, 250, 252, 0.88) 72%,
-    rgba(224, 242, 254, 0.65) 90%,
+    rgba(224, 242, 254, 0.68) 12%,
+    rgba(248, 250, 252, 0.9) 30%,
+    rgba(186, 230, 253, 0.5) 50%,
+    rgba(248, 250, 252, 0.85) 72%,
+    rgba(224, 242, 254, 0.6) 90%,
     transparent 100%
   );
-  filter: drop-shadow(0 2px 5px rgba(125, 211, 252, 0.45));
 }
 
 /* Delicate hanging icicles along top edge of panels */
@@ -2239,44 +2238,13 @@ html:not([data-winter="off"]) .dash-panel::before {
 }
 
 
-/* ================= GRADUAL FREEZING & ICE SHATTER INTERACTION ================= */
-@keyframes frostCreepRow {
-  0% {
-    box-shadow: inset 0 0 0 rgba(186, 230, 253, 0);
-    border-color: rgba(186, 230, 253, 0.05);
-  }
-  100% {
-    box-shadow:
-      inset 0 0 14px rgba(186, 230, 253, 0.14),
-      inset 0 1px 0 rgba(224, 242, 254, 0.22);
-    border-color: rgba(186, 230, 253, 0.24);
-  }
-}
-
-@keyframes frostCreepFrame {
-  0% {
-    box-shadow:
-      inset 0 0 16px rgba(186, 230, 253, 0.1),
-      inset 0 0 40px rgba(125, 211, 252, 0.04);
-  }
-  100% {
-    box-shadow:
-      inset 0 0 38px rgba(186, 230, 253, 0.24),
-      inset 0 0 105px rgba(125, 211, 252, 0.11),
-      inset 0 1px 0 rgba(224, 242, 254, 0.32);
-  }
-}
-
-html:not([data-winter="off"]) .frost-frame {
-  animation: frostCreepFrame 22s ease-out forwards;
-}
-
-/* Rows gradually freeze over with crystalline ice sheen */
+/* ================= GPU-OPTIMIZED FREEZING, ICE SHATTER & SANTA SLEIGH ================= */
+/* Pure opacity-only gradual frost (100% GPU composited, zero CPU box-shadow repaint lag) */
 html:not([data-winter="off"]) .dash-row,
 html:not([data-winter="off"]) .dblab-row {
   position: relative;
   overflow: hidden;
-  animation: frostCreepRow 14s ease-out forwards;
+  border-color: rgba(186, 230, 253, 0.16);
 }
 
 html:not([data-winter="off"]) .dash-row::after,
@@ -2286,39 +2254,54 @@ html:not([data-winter="off"]) .dblab-row::after {
   inset: 0;
   pointer-events: none;
   background:
-    linear-gradient(118deg, rgba(224, 242, 254, 0.12) 0%, transparent 26%, transparent 72%, rgba(186, 230, 253, 0.14) 100%),
-    linear-gradient(245deg, rgba(255, 255, 255, 0.06) 0%, transparent 35%);
+    linear-gradient(118deg, rgba(224, 242, 254, 0.13) 0%, transparent 28%, transparent 72%, rgba(186, 230, 253, 0.15) 100%),
+    linear-gradient(180deg, rgba(224, 242, 254, 0.08) 0%, transparent 45%);
   opacity: 0;
-  animation: frostGlazeIn 16s ease-out forwards;
-  transition: opacity 0.2s ease;
+  will-change: opacity;
+  animation: frostGlazeIn 12s ease-out forwards;
 }
 
 @keyframes frostGlazeIn {
   0% { opacity: 0; }
-  100% { opacity: 0.9; }
+  100% { opacity: 0.95; }
 }
 
-/* Hovering shows bright ice highlight before shattering */
 html:not([data-winter="off"]) .dash-row:hover::after,
 html:not([data-winter="off"]) .dblab-row:hover::after {
-  background:
-    linear-gradient(118deg, rgba(224, 242, 254, 0.22) 0%, transparent 32%, transparent 66%, rgba(186, 230, 253, 0.22) 100%);
   opacity: 1;
 }
 
-/* Shatter flash & shake on click */
+/* Fast transform-only shatter shake on click */
 @keyframes iceBreakShake {
-  0% { transform: scale(1); filter: brightness(1); }
-  25% { transform: scale(0.985) translateX(-2px); filter: brightness(1.45); box-shadow: 0 0 22px rgba(186, 230, 253, 0.65); }
-  60% { transform: scale(1.01) translateX(2px); filter: brightness(1.2); }
-  100% { transform: scale(1); filter: brightness(1); }
+  0% { transform: translate3d(0, 0, 0); }
+  25% { transform: translate3d(-2px, 0, 0) scale(0.99); }
+  65% { transform: translate3d(2px, 0, 0); }
+  100% { transform: translate3d(0, 0, 0); }
 }
 
 .ice-shattering {
-  animation: iceBreakShake 0.26s ease-out !important;
+  animation: iceBreakShake 0.22s ease-out !important;
   border-color: rgba(224, 242, 254, 0.85) !important;
 }
 
 .ice-shattering::after {
   opacity: 0 !important;
+}
+
+/* Smooth GPU-composited Santa & Reindeer Sleigh */
+.santa-sleigh {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 164px;
+  height: 62px;
+  pointer-events: none;
+  z-index: 92;
+  will-change: transform;
+  transition: opacity 0.3s ease;
+}
+
+[data-winter="off"] .santa-sleigh {
+  opacity: 0;
+  display: none;
 }
