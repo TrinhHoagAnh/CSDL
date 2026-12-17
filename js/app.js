@@ -358,33 +358,62 @@
     const totalSql = sqlExercises.length || 50;
     const solvedSql = sqlExercises.filter((e) => !!progress.sqlSolved[e.id]).length;
 
-    // Next 6 unsolved SQL exercises for quick-jump panel
-    const nextSqlList = sqlExercises.filter((e) => !progress.sqlSolved[e.id]).slice(0, 6);
-    const displaySqlList = nextSqlList.length > 0 ? nextSqlList : sqlExercises.slice(0, 6);
+    // Next 7 unsolved SQL exercises so all 3 panels have 8 uniform rows
+    const nextSqlList = sqlExercises.filter((e) => !progress.sqlSolved[e.id]).slice(0, 7);
+    const displaySqlList = nextSqlList.length > 0 ? nextSqlList : sqlExercises.slice(0, 7);
+
+    const chPct = totalChQ ? Math.round((totalCorrect / totalChQ) * 100) : 0;
+    const sqlPct = totalSql ? Math.round((solvedSql / totalSql) * 100) : 0;
+    const examPct = exams.length ? Math.round((completedExams / exams.length) * 100) : 0;
+    const b350Pct = bank350.length ? Math.round((completedB350 / bank350.length) * 100) : 0;
+
+    const iciclesSvg = `
+      <svg class="panel-icicles" viewBox="0 0 320 12" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 0 H320 V2 L306 8 L298 2 L274 10 L264 2 L238 7 L230 2 L202 11 L192 2 L160 7 L152 2 L120 10 L110 2 L82 6 L74 2 L44 9 L36 2 L14 7 L6 2 L0 2 Z" fill="rgba(224,242,254,0.34)"/>
+      </svg>
+    `;
 
     root.innerHTML = `
       <div class="kpi-strip" aria-label="Tổng quan tiến độ">
+        ${iciclesSvg}
         <div class="kpi-cell" data-kpi-nav="chapters" role="button" tabindex="0">
-          <div class="kpi-label">Trắc nghiệm 8 chương</div>
+          <div class="kpi-cell-top">
+            <div class="kpi-label" style="margin:0">Trắc nghiệm 8 chương</div>
+            <span class="kpi-cell-icon">${ICONS.book}</span>
+          </div>
           <div class="kpi-val">${totalCorrect}/${totalChQ}</div>
+          <div class="kpi-mini-bar"><span style="width:${chPct}%"></span></div>
         </div>
         <div class="kpi-cell" data-kpi-nav="sql-practice" role="button" tabindex="0">
-          <div class="kpi-label">Bài code SQL đạt</div>
+          <div class="kpi-cell-top">
+            <div class="kpi-label" style="margin:0">Bài code SQL đạt</div>
+            <span class="kpi-cell-icon">${ICONS.code}</span>
+          </div>
           <div class="kpi-val">${solvedSql}/${totalSql}</div>
+          <div class="kpi-mini-bar"><span style="width:${sqlPct}%"></span></div>
         </div>
         <div class="kpi-cell" data-kpi-nav="exams" role="button" tabindex="0">
-          <div class="kpi-label">Đề lý thuyết đã làm</div>
+          <div class="kpi-cell-top">
+            <div class="kpi-label" style="margin:0">Đề lý thuyết đã làm</div>
+            <span class="kpi-cell-icon">${ICONS.fileText}</span>
+          </div>
           <div class="kpi-val">${completedExams}/${exams.length}</div>
+          <div class="kpi-mini-bar"><span style="width:${examPct}%"></span></div>
         </div>
         <div class="kpi-cell" data-kpi-nav="bank350" role="button" tabindex="0">
-          <div class="kpi-label">Bộ 350 câu đã làm</div>
+          <div class="kpi-cell-top">
+            <div class="kpi-label" style="margin:0">Bộ 350 câu đã làm</div>
+            <span class="kpi-cell-icon">${ICONS.layers}</span>
+          </div>
           <div class="kpi-val">${completedB350}/${bank350.length}</div>
+          <div class="kpi-mini-bar"><span style="width:${b350Pct}%"></span></div>
         </div>
       </div>
 
       <div class="dash-panels">
         <!-- Panel 1: 8 Chapters -->
         <section class="dash-panel">
+          ${iciclesSvg}
           <div class="dash-panel-head">
             <span class="dash-panel-title">${ICONS.book} 8 Chương ôn luyện</span>
             <button class="dash-panel-link" onclick="window.__csdlNav('chapters')">Tất cả →</button>
@@ -393,13 +422,14 @@
             ${chapters
               .map((ch) => {
                 const st = chapterStats(ch);
+                const doneCls = st.correct > 0 ? "is-done" : "";
                 return `
                   <button class="dash-row" data-open-theory="${ch.id}">
                     <span class="dash-row-left">
                       <span class="dash-row-num">${pad2(ch.number)}</span>
                       <span class="dash-row-text">${esc(ch.shortTitle)}</span>
                     </span>
-                    <span class="dash-row-meta">${st.correct}/${st.total}</span>
+                    <span class="dash-row-meta ${doneCls}">${st.correct}/${st.total}</span>
                   </button>
                 `;
               })
@@ -409,6 +439,7 @@
 
         <!-- Panel 2: SQL Practice -->
         <section class="dash-panel">
+          ${iciclesSvg}
           <div class="dash-panel-head">
             <span class="dash-panel-title">${ICONS.code} Thực hành Code SQL</span>
             <button class="dash-panel-link" id="dash-go-sql-all">50 bài →</button>
@@ -419,19 +450,20 @@
                 <span class="dash-row-num">LT</span>
                 <span class="dash-row-text">Lý thuyết cú pháp &amp; 12 Ví dụ mẫu</span>
               </span>
-              <span class="dash-row-meta">8 mục</span>
+              <span class="dash-row-meta is-med">8 mục</span>
             </button>
             ${displaySqlList
               .map((ex) => {
                 const idx = sqlExercises.findIndex((x) => x.id === ex.id);
                 const solved = !!progress.sqlSolved[ex.id];
+                const metaCls = solved ? "is-done" : ex.level === "Dễ" ? "is-easy" : "";
                 return `
                   <button class="dash-row" data-dash-sql-idx="${idx}">
                     <span class="dash-row-left">
                       <span class="dash-row-num" style="${solved ? "color:var(--success)" : ""}">${solved ? "✓" : pad2(ex.number)}</span>
                       <span class="dash-row-text">${esc(ex.title)}</span>
                     </span>
-                    <span class="dash-row-meta">${esc(ex.level)}</span>
+                    <span class="dash-row-meta ${metaCls}">${esc(ex.level)}</span>
                   </button>
                 `;
               })
@@ -441,6 +473,7 @@
 
         <!-- Panel 3: Exams & 350-Q Bank -->
         <section class="dash-panel">
+          ${iciclesSvg}
           <div class="dash-panel-head">
             <span class="dash-panel-title">${ICONS.fileText} Đề thi &amp; Bộ 350 câu</span>
             <button class="dash-panel-link" onclick="window.__csdlNav('bank350')">Bộ 350 →</button>
@@ -456,7 +489,7 @@
                       <span class="dash-row-num">Đ${pad2(ex.number)}</span>
                       <span class="dash-row-text">${esc(ex.title)}</span>
                     </span>
-                    <span class="dash-row-meta">${best ? `${best.score}/10` : "30 câu"}</span>
+                    <span class="dash-row-meta ${best ? "is-done" : ""}">${best ? `${best.score}/10` : "30 câu"}</span>
                   </button>
                 `;
               })
@@ -471,7 +504,7 @@
                       <span class="dash-row-num">350</span>
                       <span class="dash-row-text">${esc(ex.title)}</span>
                     </span>
-                    <span class="dash-row-meta">${best ? `${best.score}/10` : `${ex.questions.length} câu`}</span>
+                    <span class="dash-row-meta ${best ? "is-done" : "is-med"}">${best ? `${best.score}/10` : `${ex.questions.length} câu`}</span>
                   </button>
                 `;
               })

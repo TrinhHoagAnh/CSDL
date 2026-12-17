@@ -2063,3 +2063,177 @@ html:not([data-winter="off"]) .topbar {
 @media (max-width: 768px) {
   .xmas-corner-bauble { opacity: 0.45; transform: scale(0.75); transform-origin: bottom right; }
 }
+
+
+/* ================= FESTIVE POLISH FOR HOME KPI & 3 DASHBOARD PANELS ================= */
+.kpi-strip {
+  position: relative;
+  overflow: visible;
+  background: linear-gradient(180deg, rgba(186, 230, 253, 0.055) 0%, var(--surface) 60%);
+}
+
+.kpi-cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.kpi-cell-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.kpi-cell-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  display: grid;
+  place-items: center;
+  background: rgba(186, 230, 253, 0.08);
+  border: 1px solid rgba(186, 230, 253, 0.16);
+  color: #7dd3fc;
+}
+
+.kpi-mini-bar {
+  height: 3px;
+  width: 100%;
+  background: rgba(148, 163, 184, 0.15);
+  border-radius: 99px;
+  overflow: hidden;
+  margin-top: 2px;
+}
+
+.kpi-mini-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #38bdf8, #bae6fd);
+  transition: width 0.35s ease;
+}
+
+/* Equal-height 3 dashboard panels */
+.dash-panels {
+  align-items: stretch;
+  gap: 16px;
+}
+
+.dash-panel {
+  position: relative;
+  overflow: visible;
+  background: linear-gradient(180deg, rgba(186, 230, 253, 0.045) 0%, var(--surface) 42%);
+}
+
+.dash-panel-head {
+  background: linear-gradient(90deg, rgba(186, 230, 253, 0.06) 0%, rgba(186, 230, 253, 0.015) 100%);
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+
+.dash-panel-body {
+  flex: 1;
+  padding: 10px;
+  gap: 4px;
+}
+
+/* Snow cap & tiny crystal icicles resting on top of KPI strip & 3 panels */
+html:not([data-winter="off"]) .kpi-strip::before,
+html:not([data-winter="off"]) .dash-panel::before {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: 14px;
+  right: 14px;
+  height: 6px;
+  pointer-events: none;
+  z-index: 4;
+  border-radius: 99px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(224, 242, 254, 0.72) 10%,
+    rgba(248, 250, 252, 0.92) 28%,
+    rgba(186, 230, 253, 0.55) 48%,
+    rgba(248, 250, 252, 0.88) 72%,
+    rgba(224, 242, 254, 0.65) 90%,
+    transparent 100%
+  );
+  filter: drop-shadow(0 2px 5px rgba(125, 211, 252, 0.45));
+}
+
+/* Delicate hanging icicles along top edge of panels */
+.panel-icicles {
+  position: absolute;
+  top: 0;
+  left: 16px;
+  right: 16px;
+  height: 12px;
+  pointer-events: none;
+  z-index: 5;
+  overflow: hidden;
+  transition: opacity 0.3s ease;
+}
+
+[data-winter="off"] .panel-icicles {
+  opacity: 0;
+}
+
+/* Refined jewel-like rows inside the 3 panels */
+.dash-row {
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+}
+
+.dash-row:hover {
+  background: rgba(186, 230, 253, 0.07);
+  border-color: rgba(186, 230, 253, 0.16);
+}
+
+.dash-row-num {
+  width: 28px;
+  height: 22px;
+  border-radius: 5px;
+  background: rgba(186, 230, 253, 0.07);
+  border: 1px solid rgba(186, 230, 253, 0.12);
+  color: #bae6fd;
+  display: inline-grid;
+  place-items: center;
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+[data-theme="light"] .dash-row-num {
+  background: var(--surface-2);
+  border-color: var(--border);
+  color: var(--text-muted);
+}
+
+.dash-row-meta {
+  padding: 2px 8px;
+  border-radius: 5px;
+  background: rgba(148, 163, 184, 0.09);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.dash-row-meta.is-done {
+  background: var(--success-soft);
+  border-color: color-mix(in srgb, var(--success) 25%, transparent);
+  color: var(--success);
+}
+
+.dash-row-meta.is-easy {
+  background: var(--success-soft);
+  border-color: transparent;
+  color: var(--success);
+}
+
+.dash-row-meta.is-med {
+  background: var(--accent-soft);
+  border-color: transparent;
+  color: var(--accent);
+}
