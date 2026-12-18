@@ -98,6 +98,16 @@
     return (window.CSDL_DATA?.bank350Exams || []).slice().sort((a, b) => a.number - b.number);
   }
 
+  function getFinalRealExam() {
+    return window.CSDL_DATA?.finalRealExam || null;
+  }
+
+  function findStandaloneExam(examId) {
+    const fr = getFinalRealExam();
+    if (fr && fr.id === examId) return fr;
+    return getBank350Exams().find((e) => e.id === examId) || null;
+  }
+
   function loadProgress() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -108,12 +118,13 @@
           chapterFlags: parsed.chapterFlags || {},
           examBest: parsed.examBest || {},
           bank350Best: parsed.bank350Best || {},
+          finalRealBest: parsed.finalRealBest || null,
           sqlSolved: parsed.sqlSolved || {},
           sqlCode: parsed.sqlCode || {}
         };
       }
     } catch (_) {}
-    return { chapterAnswers: {}, chapterFlags: {}, examBest: {}, bank350Best: {}, sqlSolved: {}, sqlCode: {} };
+    return { chapterAnswers: {}, chapterFlags: {}, examBest: {}, bank350Best: {}, finalRealBest: null, sqlSolved: {}, sqlCode: {} };
   }
 
   function saveProgress() {
@@ -161,7 +172,7 @@
   if (sidebarResetBtn) {
     sidebarResetBtn.addEventListener("click", () => {
       if (confirm("Xóa toàn bộ tiến độ làm bài và điểm số đã lưu?")) {
-        progress = { chapterAnswers: {}, chapterFlags: {}, examBest: {}, bank350Best: {}, sqlSolved: {}, sqlCode: {} };
+        progress = { chapterAnswers: {}, chapterFlags: {}, examBest: {}, bank350Best: {}, finalRealBest: null, sqlSolved: {}, sqlCode: {} };
         saveProgress();
         render();
       }
@@ -226,11 +237,15 @@
       } else if (v === "sql") {
         isActive = state.view === "sql" && state.sqlTab !== "practice";
       } else {
+        const isFinalRealRunning =
+          (state.view === "bank350-run" || state.view === "bank350-result") &&
+          state.bank350ExamId === "final_real_exam";
         isActive =
           v === state.view ||
           (v === "chapters" && (state.view === "theory" || state.view === "chapter-quiz")) ||
           (v === "exams" && (state.view === "exam-run" || state.view === "exam-result")) ||
-          (v === "bank350" && (state.view === "bank350-run" || state.view === "bank350-result"));
+          (v === "final-real" && isFinalRealRunning) ||
+          (v === "bank350" && (state.view === "bank350-run" || state.view === "bank350-result") && !isFinalRealRunning);
       }
       btn.classList.toggle("active", isActive);
     });
@@ -247,8 +262,9 @@
         "exam-run": ["Thi lý thuyết", "Đang làm bài"],
         "exam-result": ["Thi lý thuyết", "Kết quả"],
         bank350: ["Bộ 350 câu", "10 Đề riêng"],
-        "bank350-run": ["Bộ 350 câu", "Đang làm bài"],
-        "bank350-result": ["Bộ 350 câu", "Kết quả"]
+        "bank350-run": [state.bank350ExamId === "final_real_exam" ? "Đề thi thật (Cuối kỳ)" : "Bộ 350 câu", "Đang làm bài"],
+        "bank350-result": [state.bank350ExamId === "final_real_exam" ? "Đề thi thật (Cuối kỳ)" : "Bộ 350 câu", "Kết quả"],
+        "final-real": ["Đề thi thật", "Cuối kỳ CSDL"]
       };
       const parts = titles[state.view] || ["Trang chủ"];
       crumbEl.innerHTML = `
@@ -620,7 +636,7 @@
     if (resetBtn) {
       resetBtn.addEventListener("click", () => {
         if (confirm("Xóa toàn bộ tiến độ làm bài và điểm số đã lưu?")) {
-          progress = { chapterAnswers: {}, chapterFlags: {}, examBest: {}, bank350Best: {}, sqlSolved: {}, sqlCode: {} };
+          progress = { chapterAnswers: {}, chapterFlags: {}, examBest: {}, bank350Best: {}, finalRealBest: null, sqlSolved: {}, sqlCode: {} };
           saveProgress();
           render();
         }
@@ -2468,8 +2484,84 @@
     );
   }
 
+  /* ================= DEDICATED FINAL REAL EXAM (FROM 30 PHOTOS) ================= */
+  function renderFinalRealView() {
+    const ex = getFinalRealExam();
+    if (!ex) {
+      root.innerHTML = `<div class="loading-state">Chưa tải được dữ liệu Đề thi thật.</div>`;
+      return;
+    }
+    const best = progress.finalRealBest;
+    const diagramCount = ex.questions.filter((q) => !!q.diagram).length;
+
+    root.innerHTML = `
+      <div class="stat-box-grid">
+        <div class="stat-box">
+          <div>
+            <div class="stat-box-label">Số câu hỏi</div>
+            <div class="stat-box-val">${ex.questions.length}</div>
+          </div>
+          <span class="stat-box-icon">${ICONS.fileText}</span>
+        </div>
+        <div class="stat-box">
+          <div>
+            <div class="stat-box-label">Câu có sơ đồ ER/EER</div>
+            <div class="stat-box-val">${diagramCount}</div>
+          </div>
+          <span class="stat-box-icon is-blue">${ICONS.diagram}</span>
+        </div>
+        <div class="stat-box">
+          <div>
+            <div class="stat-box-label">Thời gian chuẩn</div>
+            <div class="stat-box-val">${ex.durationMinutes}p</div>
+          </div>
+          <span class="stat-box-icon is-amber">${ICONS.clock}</span>
+        </div>
+        <div class="stat-box">
+          <div>
+            <div class="stat-box-label">Điểm cao nhất</div>
+            <div class="stat-box-val">${best ? `${best.score}/10` : "—"}</div>
+          </div>
+          <span class="stat-box-icon is-green">${ICONS.trophy}</span>
+        </div>
+      </div>
+
+      <div class="dblab-list">
+        <div class="dblab-row">
+          <div class="dblab-row-main">
+            <div class="dblab-row-top">
+              <span class="dblab-code">FINAL-REAL</span>
+              <span class="dblab-row-title">${esc(ex.title)}</span>
+              <span class="pill pill-pro"><span class="pill-dot"></span>Đề thi thật</span>
+              ${best ? `<span class="pill pill-easy"><span class="pill-dot"></span>Cao nhất: ${best.score}/10 (${best.correct}/${best.total})</span>` : ""}
+            </div>
+            <div class="dblab-row-meta">
+              <span>${ICONS.fileText} ${ex.questions.length} câu hỏi (Câu 1 → ${ex.questions.length})</span>
+              <span>${ICONS.diagram} ${diagramCount} sơ đồ ER/EER tương tác (bấm phóng to)</span>
+              <span>${ICONS.clock} ${ex.durationMinutes} phút</span>
+            </div>
+          </div>
+          <div class="dblab-row-actions">
+            <button class="tag-blue" id="btn-final-real-practice">${ICONS.book} Luyện ngay</button>
+            <button class="tag-green" id="btn-final-real-exam">${ICONS.play} Thi ${ex.durationMinutes}p</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:14px">
+        <h3 class="card-title" style="margin:0">Nội dung trọng tâm trong đề này</h3>
+        <p class="card-desc">
+          Gồm trọn bộ ${ex.questions.length} câu hỏi thực chiến trích từ 30 ảnh đề thi cuối kỳ (ảnh 3 &amp; 4 là cùng Câu 3 nên đã gộp thành 1 câu hoàn chỉnh): ánh xạ ER/EER (liên kết bậc 3 Supply, thực thể yếu Transcript, đa trị phức hợp, ISA Overlapping, Clinic–Doctor M:N, Airline–Flight–Airport), Đại số quan hệ, Bao đóng thuộc tính, Tìm khóa dự bị, Chuẩn hóa 2NF/3NF/BCNF, B-Tree/Index, ACID &amp; Isolation Level.
+        </p>
+      </div>
+    `;
+
+    document.getElementById("btn-final-real-practice").addEventListener("click", () => startBank350Exam(ex.id, true));
+    document.getElementById("btn-final-real-exam").addEventListener("click", () => startBank350Exam(ex.id, false));
+  }
+
   function startBank350Exam(examId, instantMode = false) {
-    const ex = getBank350Exams().find((e) => e.id === examId);
+    const ex = findStandaloneExam(examId);
     if (!ex) return;
     stopExamTimer();
     state.bank350ExamId = ex.id;
@@ -2501,8 +2593,11 @@
   }
 
   function renderBank350Run() {
-    const ex = getBank350Exams().find((e) => e.id === state.bank350ExamId);
-    if (!ex) return navigate("bank350");
+    const ex = findStandaloneExam(state.bank350ExamId);
+    const isFinalReal = state.bank350ExamId === "final_real_exam";
+    const backView = isFinalReal ? "final-real" : "bank350";
+    const backLabel = isFinalReal ? "Đề thi thật (Cuối kỳ)" : "Bộ 350 câu";
+    if (!ex) return navigate(backView);
     const qs = ex.questions;
     const q = qs[state.b350Index];
     const chosen = state.b350Answers[q.id];
@@ -2515,7 +2610,7 @@
       <div class="view-header">
         <div>
           <div class="breadcrumb">
-            <a href="#" onclick="window.__csdlNav('bank350');return false;">Bộ 350 câu</a> /
+            <a href="#" onclick="window.__csdlNav('${backView}');return false;">${backLabel}</a> /
             <span>${esc(ex.rangeLabel)} • ${state.b350InstantMode ? "Chế độ luyện tập" : "Chế độ thi tính giờ"}</span>
           </div>
           <h1>${esc(ex.title)}</h1>
@@ -2546,6 +2641,7 @@
           </div>
 
           <p class="q-text">${esc(q.q)}</p>
+          ${renderDiagram(q.diagram, q.diagramCaption)}
 
           <div class="options-list">
             ${q.options
@@ -2662,7 +2758,7 @@
 
   function submitBank350Exam(autoTimeout) {
     stopExamTimer();
-    const ex = getBank350Exams().find((e) => e.id === state.bank350ExamId);
+    const ex = findStandaloneExam(state.bank350ExamId);
     if (!ex) return;
     const elapsedSec = Math.max(1, Math.round((Date.now() - state.b350StartTime) / 1000));
     let correct = 0;
@@ -2678,22 +2774,33 @@
       autoTimeout
     };
 
-    const prev = progress.bank350Best[ex.id];
-    if (!prev || score >= prev.score) {
-      progress.bank350Best[ex.id] = { score, correct, total: ex.questions.length };
-      saveProgress();
+    if (ex.id === "final_real_exam") {
+      const prev = progress.finalRealBest;
+      if (!prev || score >= prev.score) {
+        progress.finalRealBest = { score, correct, total: ex.questions.length };
+        saveProgress();
+      }
+    } else {
+      const prev = progress.bank350Best[ex.id];
+      if (!prev || score >= prev.score) {
+        progress.bank350Best[ex.id] = { score, correct, total: ex.questions.length };
+        saveProgress();
+      }
     }
 
     state.view = "bank350-result";
     state.b350ReviewFilter = "all";
+    updateNavActive();
     render();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   function renderBank350Result() {
-    const ex = getBank350Exams().find((e) => e.id === state.bank350ExamId);
+    const ex = findStandaloneExam(state.bank350ExamId);
     const res = state.b350Result;
-    if (!ex || !res) return navigate("bank350");
+    const isFinalReal = state.bank350ExamId === "final_real_exam";
+    const backView = isFinalReal ? "final-real" : "bank350";
+    if (!ex || !res) return navigate(backView);
 
     const pctTotal = Math.round((res.correct / res.total) * 100);
     const radius = 60;
@@ -2731,7 +2838,7 @@
         <p class="section-sub" style="margin:0 0 20px">Thời gian hoàn thành: <strong style="font-family:var(--font-mono)">${formatTime(res.elapsedSec)}</strong></p>
         <div class="toolbar-group" style="justify-content:center">
           <button class="btn btn-primary" id="btn-retry-b350">${ICONS.refresh} Làm lại đề này</button>
-          <button class="btn btn-outline" onclick="window.__csdlNav('bank350')">${ICONS.layers} Chọn đề khác (Bộ 350 câu)</button>
+          <button class="btn btn-outline" onclick="window.__csdlNav('${backView}')">${ICONS.layers} ${isFinalReal ? "Quay lại Đề thi thật" : "Chọn đề khác (Bộ 350 câu)"}</button>
           <button class="btn btn-soft" onclick="window.__csdlNav('home')">Về tổng quan</button>
         </div>
       </div>
@@ -2762,6 +2869,7 @@
                 </span>
               </div>
               <p class="q-text" style="font-size:15.5px">${esc(q.q)}</p>
+              ${renderDiagram(q.diagram, q.diagramCaption)}
               <div class="options-list">
                 ${q.options
                   .map((opt, oi) => {
@@ -2861,6 +2969,9 @@
         break;
       case "bank350":
         renderBank350List();
+        break;
+      case "final-real":
+        renderFinalRealView();
         break;
       case "bank350-run":
         renderBank350Run();

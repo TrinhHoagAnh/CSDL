@@ -1341,5 +1341,118 @@ window.CSDL_DIAGRAMS = {
       <ellipse cx="674" cy="238" rx="38" ry="16" class="svg-attr"/>
       <text x="674" y="242" text-anchor="middle" class="svg-text-sm">Name</text>
     </svg>`
+  },
+
+  er_farmer_supply: {
+    title: "Lược đồ ER: Liên kết bậc 3 Supply(Price) giữa Farmer, Crop, Market & Thuộc tính đa trị phức hợp ContactPhone",
+    svg: `<svg viewBox="0 0 720 285" xmlns="http://www.w3.org/2000/svg" class="csdl-svg">
+      <!-- Farmer (Left) -->
+      <rect x="40" y="95" width="120" height="44" class="svg-entity"/>
+      <text x="100" y="122" text-anchor="middle" class="svg-text-bold">Farmer</text>
+      <line x1="72" y1="95" x2="58" y2="56" class="svg-line"/>
+      <ellipse cx="56" cy="38" rx="46" ry="16" class="svg-attr"/>
+      <text x="56" y="42" text-anchor="middle" text-decoration="underline" class="svg-text-bold">FarmerID</text>
+      <line x1="128" y1="95" x2="146" y2="56" class="svg-line"/>
+      <ellipse cx="152" cy="38" rx="40" ry="16" class="svg-attr"/>
+      <text x="152" y="42" text-anchor="middle" class="svg-text-sm">Name</text>
+
+      <!-- Ternary Relationship Supply (Center) -->
+      <line x1="160" y1="117" x2="265" y2="117" class="svg-line"/>
+      <text x="212" y="108" text-anchor="middle" class="svg-text-bold svg-accent-blue">M</text>
+      <polygon points="325,82 385,117 325,152 265,117" class="svg-rel"/>
+      <text x="325" y="121" text-anchor="middle" class="svg-text-bold">Supply</text>
+      <!-- Price attribute on Supply -->
+      <line x1="325" y1="82" x2="325" y2="54" class="svg-line"/>
+      <ellipse cx="325" cy="36" rx="42" ry="16" class="svg-attr"/>
+      <text x="325" y="40" text-anchor="middle" class="svg-text-sm">Price</text>
+
+      <!-- Crop (Bottom) -->
+      <line x1="325" y1="152" x2="325" y2="194" class="svg-line"/>
+      <text x="338" y="178" text-anchor="middle" class="svg-text-bold svg-accent-blue">P</text>
+      <rect x="265" y="194" width="120" height="44" class="svg-entity"/>
+      <text x="325" y="221" text-anchor="middle" class="svg-text-bold">Crop</text>
+      <line x1="265" y1="216" x2="218" y2="236" class="svg-line"/>
+      <ellipse cx="174" cy="248" rx="44" ry="16" class="svg-attr"/>
+      <text x="174" y="252" text-anchor="middle" text-decoration="underline" class="svg-text-bold">CropID</text>
+      <line x1="385" y1="216" x2="424" y2="236" class="svg-line"/>
+      <ellipse cx="462" cy="248" rx="38" ry="16" class="svg-attr"/>
+      <text x="462" y="252" text-anchor="middle" class="svg-text-sm">Name</text>
+
+      <!-- Market (Right) -->
+      <line x1="385" y1="117" x2="495" y2="117" class="svg-line"/>
+      <text x="440" y="108" text-anchor="middle" class="svg-text-bold svg-accent-blue">N</text>
+      <rect x="495" y="95" width="130" height="44" class="svg-entity"/>
+      <text x="560" y="122" text-anchor="middle" class="svg-text-bold">Market</text>
+      <line x1="530" y1="95" x2="512" y2="56" class="svg-line"/>
+      <ellipse cx="508" cy="38" rx="48" ry="16" class="svg-attr"/>
+      <text x="508" y="42" text-anchor="middle" text-decoration="underline" class="svg-text-bold">MarketID</text>
+      <line x1="590" y1="95" x2="612" y2="56" class="svg-line"/>
+      <ellipse cx="622" cy="38" rx="40" ry="16" class="svg-attr"/>
+      <text x="622" y="42" text-anchor="middle" class="svg-text-sm">Name</text>
+
+      <!-- Multivalued Composite ContactPhone on Market -->
+      <line x1="560" y1="139" x2="560" y2="168" class="svg-line"/>
+      <ellipse cx="560" cy="188" rx="68" ry="20" class="svg-attr"/>
+      <ellipse cx="560" cy="188" rx="62" ry="15" fill="none" class="svg-attr"/>
+      <text x="560" y="192" text-anchor="middle" class="svg-text-bold svg-accent-amber">ContactPhone</text>
+      <line x1="530" y1="206" x2="518" y2="236" class="svg-line"/>
+      <ellipse cx="520" cy="254" rx="50" ry="15" class="svg-attr"/>
+      <text x="520" y="258" text-anchor="middle" class="svg-text-xs">PhoneType</text>
+      <line x1="595" y1="206" x2="628" y2="236" class="svg-line"/>
+      <ellipse cx="645" cy="254" rx="58" ry="15" class="svg-attr"/>
+      <text x="645" y="258" text-anchor="middle" class="svg-text-xs">PhoneNumber</text>
+    </svg>`
+  },
+
+  er_clinic_doctor: {
+    title: "Lược đồ ER: Clinic — works_at (M:N, thuộc tính phức hợp Schedule) — Doctor",
+    svg: `<svg viewBox="0 0 720 250" xmlns="http://www.w3.org/2000/svg" class="csdl-svg">
+      <!-- Clinic -->
+      <rect x="45" y="70" width="130" height="44" class="svg-entity"/>
+      <text x="110" y="97" text-anchor="middle" class="svg-text-bold">Clinic</text>
+      <line x1="80" y1="70" x2="64" y2="38" class="svg-line"/>
+      <ellipse cx="62" cy="24" rx="46" ry="15" class="svg-attr"/>
+      <text x="62" y="28" text-anchor="middle" text-decoration="underline" class="svg-text-bold">ClinicID</text>
+      <line x1="140" y1="70" x2="158" y2="38" class="svg-line"/>
+      <ellipse cx="164" cy="24" rx="40" ry="15" class="svg-attr"/>
+      <text x="164" y="28" text-anchor="middle" class="svg-text-sm">Name</text>
+
+      <!-- works_at (M:N, Doctor total participation) -->
+      <line x1="175" y1="92" x2="290" y2="92" class="svg-line"/>
+      <text x="232" y="82" text-anchor="middle" class="svg-text-bold svg-accent-blue">M</text>
+      <polygon points="360,58 430,92 360,126 290,92" class="svg-rel"/>
+      <text x="360" y="96" text-anchor="middle" class="svg-text-bold">works_at</text>
+      <line x1="430" y1="89" x2="545" y2="89" class="svg-line"/>
+      <line x1="430" y1="95" x2="545" y2="95" class="svg-line"/>
+      <text x="488" y="81" text-anchor="middle" class="svg-text-bold svg-accent-blue">N</text>
+
+      <!-- Doctor -->
+      <rect x="545" y="70" width="130" height="44" class="svg-entity"/>
+      <text x="610" y="97" text-anchor="middle" class="svg-text-bold">Doctor</text>
+      <line x1="580" y1="70" x2="564" y2="38" class="svg-line"/>
+      <ellipse cx="562" cy="24" rx="38" ry="15" class="svg-attr"/>
+      <text x="562" y="28" text-anchor="middle" text-decoration="underline" class="svg-text-bold">DID</text>
+      <line x1="640" y1="70" x2="658" y2="38" class="svg-line"/>
+      <ellipse cx="664" cy="24" rx="40" ry="15" class="svg-attr"/>
+      <text x="664" y="28" text-anchor="middle" class="svg-text-sm">Name</text>
+
+      <!-- Composite attribute Schedule on works_at -->
+      <line x1="360" y1="126" x2="360" y2="152" class="svg-line"/>
+      <ellipse cx="360" cy="170" rx="54" ry="17" class="svg-attr"/>
+      <text x="360" y="174" text-anchor="middle" class="svg-text-bold svg-accent-amber">Schedule</text>
+
+      <!-- Sub-attributes DayOfWeek, StartTime, EndTime -->
+      <line x1="322" y1="182" x2="232" y2="210" class="svg-line"/>
+      <ellipse cx="212" cy="224" rx="54" ry="15" class="svg-attr"/>
+      <text x="212" y="228" text-anchor="middle" class="svg-text-xs">DayOfWeek</text>
+
+      <line x1="360" y1="187" x2="360" y2="209" class="svg-line"/>
+      <ellipse cx="360" cy="224" rx="50" ry="15" class="svg-attr"/>
+      <text x="360" y="228" text-anchor="middle" class="svg-text-xs">StartTime</text>
+
+      <line x1="398" y1="182" x2="488" y2="210" class="svg-line"/>
+      <ellipse cx="508" cy="224" rx="48" ry="15" class="svg-attr"/>
+      <text x="508" y="228" text-anchor="middle" class="svg-text-xs">EndTime</text>
+    </svg>`
   }
 };
