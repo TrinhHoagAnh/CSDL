@@ -765,6 +765,738 @@ WHERE MaMH = 'CSDL'
       type: "dml",
       checkQuery: "SELECT MaSV, MaMH, Diem FROM KETQUA ORDER BY MaSV ASC, MaMH ASC;",
       orderMatters: true
+    },
+
+    /* ===================== 51–60: DỄ — TẠO BẢNG CƠ BẢN (CREATE TABLE, PK, NOT NULL, DEFAULT, UNIQUE) ===================== */
+    {
+      id: "sql_51",
+      number: 51,
+      level: "Dễ",
+      topic: "DDL — CREATE TABLE",
+      title: "Tạo bảng LOP cơ bản",
+      prompt: "Viết câu lệnh CREATE TABLE tạo bảng LOP gồm 2 cột: MaLop (VARCHAR(10)) và TenLop (VARCHAR(100)).",
+      hint: "Dùng CREATE TABLE LOP (MaLop VARCHAR(10), TenLop VARCHAR(100));",
+      solution: `CREATE TABLE LOP (
+  MaLop VARCHAR(10),
+  TenLop VARCHAR(100)
+);`,
+      type: "ddl",
+      ddlSpec: {
+        tables: [{ name: "LOP", columns: ["MaLop", "TenLop"] }],
+        requiredKeywords: []
+      }
+    },
+    {
+      id: "sql_52",
+      number: 52,
+      level: "Dễ",
+      topic: "DDL — PRIMARY KEY",
+      title: "Tạo bảng GIANGVIEN có khóa chính",
+      prompt: "Tạo bảng GIANGVIEN gồm các cột: MaGV (VARCHAR(10), khóa chính PRIMARY KEY), HoTen (VARCHAR(100)), HocVi (VARCHAR(50)).",
+      hint: "Gắn PRIMARY KEY ngay sau kiểu dữ liệu của MaGV hoặc khai báo PRIMARY KEY (MaGV) ở cuối.",
+      solution: `CREATE TABLE GIANGVIEN (
+  MaGV VARCHAR(10) PRIMARY KEY,
+  HoTen VARCHAR(100),
+  HocVi VARCHAR(50)
+);`,
+      type: "ddl",
+      ddlSpec: {
+        tables: [{ name: "GIANGVIEN", columns: ["MaGV", "HoTen", "HocVi"] }],
+        requiredKeywords: [{ pattern: "PRIMARY\\s+KEY", label: "ràng buộc PRIMARY KEY" }]
+      }
+    },
+    {
+      id: "sql_53",
+      number: 53,
+      level: "Dễ",
+      topic: "DDL — NOT NULL",
+      title: "Tạo bảng PHONGHOC với ràng buộc NOT NULL",
+      prompt: "Tạo bảng PHONGHOC gồm: MaPhong (VARCHAR(10) PRIMARY KEY), TenPhong (VARCHAR(50) NOT NULL), SucChua (INT).",
+      hint: "Thêm ràng buộc NOT NULL cho cột TenPhong.",
+      solution: `CREATE TABLE PHONGHOC (
+  MaPhong VARCHAR(10) PRIMARY KEY,
+  TenPhong VARCHAR(50) NOT NULL,
+  SucChua INT
+);`,
+      type: "ddl",
+      ddlSpec: {
+        tables: [{ name: "PHONGHOC", columns: ["MaPhong", "TenPhong", "SucChua"] }],
+        requiredKeywords: [
+          { pattern: "PRIMARY\\s+KEY", label: "PRIMARY KEY" },
+          { pattern: "NOT\\s+NULL", label: "NOT NULL cho TenPhong" }
+        ]
+      }
+    },
+    {
+      id: "sql_54",
+      number: 54,
+      level: "Dễ",
+      topic: "DDL — DEFAULT",
+      title: "Tạo bảng SACH có giá trị mặc định DEFAULT",
+      prompt: "Tạo bảng SACH gồm: MaSach (VARCHAR(10) PRIMARY KEY), TenSach (VARCHAR(100) NOT NULL), GiaBan (INT DEFAULT 0).",
+      hint: "Khai báo DEFAULT 0 ngay trong định nghĩa cột GiaBan.",
+      solution: `CREATE TABLE SACH (
+  MaSach VARCHAR(10) PRIMARY KEY,
+  TenSach VARCHAR(100) NOT NULL,
+  GiaBan INT DEFAULT 0
+);`,
+      type: "ddl",
+      ddlSpec: {
+        tables: [{ name: "SACH", columns: ["MaSach", "TenSach", "GiaBan"] }],
+        requiredKeywords: [
+          { pattern: "PRIMARY\\s+KEY", label: "PRIMARY KEY" },
+          { pattern: "NOT\\s+NULL", label: "NOT NULL" },
+          { pattern: "DEFAULT\\s+0", label: "DEFAULT 0 cho GiaBan" }
+        ]
+      }
+    },
+    {
+      id: "sql_55",
+      number: 55,
+      level: "Dễ",
+      topic: "DDL — UNIQUE",
+      title: "Tạo bảng TAIKHOAN với Email duy nhất",
+      prompt: "Tạo bảng TAIKHOAN gồm: UserID (INT PRIMARY KEY), Email (VARCHAR(100) UNIQUE NOT NULL), MatKhau (VARCHAR(100) NOT NULL).",
+      hint: "Dùng ràng buộc UNIQUE và NOT NULL cho cột Email.",
+      solution: `CREATE TABLE TAIKHOAN (
+  UserID INT PRIMARY KEY,
+  Email VARCHAR(100) UNIQUE NOT NULL,
+  MatKhau VARCHAR(100) NOT NULL
+);`,
+      type: "ddl",
+      ddlSpec: {
+        tables: [{ name: "TAIKHOAN", columns: ["UserID", "Email", "MatKhau"] }],
+        requiredKeywords: [
+          { pattern: "PRIMARY\\s+KEY", label: "PRIMARY KEY" },
+          { pattern: "UNIQUE", label: "UNIQUE cho Email" },
+          { pattern: "NOT\\s+NULL", label: "NOT NULL" }
+        ]
+      }
+    },
+    {
+      id: "sql_56",
+      number: 56,
+      level: "Dễ",
+      topic: "DDL — Kiểu dữ liệu",
+      title: "Tạo bảng NHANVIEN với nhiều kiểu dữ liệu",
+      prompt: "Tạo bảng NHANVIEN gồm: MaNV (VARCHAR(10) PRIMARY KEY), HoTen (VARCHAR(100) NOT NULL), Luong (INT), NgayVaoLam (DATE).",
+      hint: "Sử dụng đầy đủ 4 cột MaNV, HoTen, Luong (INT) và NgayVaoLam (DATE).",
+      solution: `CREATE TABLE NHANVIEN (
+  MaNV VARCHAR(10) PRIMARY KEY,
+  HoTen VARCHAR(100) NOT NULL,
+  Luong INT,
+  NgayVaoLam DATE
+);`,
+      type: "ddl",
+      ddlSpec: {
+        tables: [{ name: "NHANVIEN", columns: ["MaNV", "HoTen", "Luong", "NgayVaoLam"] }],
+        requiredKeywords: [
+          { pattern: "PRIMARY\\s+KEY", label: "PRIMARY KEY" },
+          { pattern: "\\bDATE\\b", label: "kiểu DATE cho NgayVaoLam" }
+        ]
+      }
+    },
+    {
+      id: "sql_57",
+      number: 57,
+      level: "Dễ",
+      topic: "DDL — DEFAULT",
+      title: "Tạo bảng SANPHAM có nhiều giá trị mặc định",
+      prompt: "Tạo bảng SANPHAM gồm: MaSP (VARCHAR(10) PRIMARY KEY), TenSP (VARCHAR(100) NOT NULL), DonGia (DECIMAL(10,2) DEFAULT 0), SoLuongTon (INT DEFAULT 0).",
+      hint: "Gắn DEFAULT 0 cho cả DonGia và SoLuongTon.",
+      solution: `CREATE TABLE SANPHAM (
+  MaSP VARCHAR(10) PRIMARY KEY,
+  TenSP VARCHAR(100) NOT NULL,
+  DonGia DECIMAL(10,2) DEFAULT 0,
+  SoLuongTon INT DEFAULT 0
+);`,
+      type: "ddl",
+      ddlSpec: {
+        tables: [{ name: "SANPHAM", columns: ["MaSP", "TenSP", "DonGia", "SoLuongTon"] }],
+        requiredKeywords: [
+          { pattern: "PRIMARY\\s+KEY", label: "PRIMARY KEY" },
+          { pattern: "DEFAULT\\s+0", label: "DEFAULT 0" }
+        ]
+      }
+    },
+    {
+      id: "sql_58",
+      number: 58,
+      level: "Dễ",
+      topic: "DDL — UNIQUE",
+      title: "Tạo bảng KHACHHANG có số điện thoại duy nhất",
+      prompt: "Tạo bảng KHACHHANG gồm: MaKH (VARCHAR(10) PRIMARY KEY), HoTen (VARCHAR(100) NOT NULL), DienThoai (VARCHAR(15) UNIQUE), DiaChi (VARCHAR(200)).",
+      hint: "Khai báo DienThoai VARCHAR(15) UNIQUE.",
+      solution: `CREATE TABLE KHACHHANG (
+  MaKH VARCHAR(10) PRIMARY KEY,
+  HoTen VARCHAR(100) NOT NULL,
+  DienThoai VARCHAR(15) UNIQUE,
+  DiaChi VARCHAR(200)
+);`,
+      type: "ddl",
+      ddlSpec: {
+        tables: [{ name: "KHACHHANG", columns: ["MaKH", "HoTen", "DienThoai", "DiaChi"] }],
+        requiredKeywords: [
+          { pattern: "PRIMARY\\s+KEY", label: "PRIMARY KEY" },
+          { pattern: "UNIQUE", label: "UNIQUE cho DienThoai" }
+        ]
+      }
+    },
+    {
+      id: "sql_59",
+      number: 59,
+      level: "Dễ",
+      topic: "DDL — DEFAULT chuỗi",
+      title: "Tạo bảng DOCGIA có giới tính mặc định",
+      prompt: "Tạo bảng DOCGIA gồm: MaDG (VARCHAR(10) PRIMARY KEY), HoTen (VARCHAR(100) NOT NULL), GioiTinh (VARCHAR(10) DEFAULT 'Nam'), NamSinh (INT).",
+      hint: "Gắn DEFAULT 'Nam' cho cột GioiTinh.",
+      solution: `CREATE TABLE DOCGIA (
+  MaDG VARCHAR(10) PRIMARY KEY,
+  HoTen VARCHAR(100) NOT NULL,
+  GioiTinh VARCHAR(10) DEFAULT 'Nam',
+  NamSinh INT
+);`,
+      type: "ddl",
+      ddlSpec: {
+        tables: [{ name: "DOCGIA", columns: ["MaDG", "HoTen", "GioiTinh", "NamSinh"] }],
+        requiredKeywords: [
+          { pattern: "PRIMARY\\s+KEY", label: "PRIMARY KEY" },
+          { pattern: "DEFAULT\\s+'Nam'", label: "DEFAULT 'Nam' cho GioiTinh" }
+        ]
+      }
+    },
+    {
+      id: "sql_60",
+      number: 60,
+      level: "Dễ",
+      topic: "DDL + INSERT",
+      title: "Tạo bảng THELOAI và thêm 1 dòng dữ liệu",
+      prompt: "Tạo bảng THELOAI(MaTL VARCHAR(10) PRIMARY KEY, TenTL VARCHAR(100) NOT NULL) rồi thêm ngay 1 dòng ('CNTT', 'Cong nghe thong tin').",
+      hint: "Viết 2 lệnh cách nhau bởi dấu chấm phẩy: CREATE TABLE THELOAI (...); INSERT INTO THELOAI VALUES ('CNTT', 'Cong nghe thong tin');",
+      solution: `CREATE TABLE THELOAI (
+  MaTL VARCHAR(10) PRIMARY KEY,
+  TenTL VARCHAR(100) NOT NULL
+);
+INSERT INTO THELOAI (MaTL, TenTL) VALUES ('CNTT', 'Cong nghe thong tin');`,
+      type: "ddl",
+      ddlSpec: {
+        tables: [{ name: "THELOAI", columns: ["MaTL", "TenTL"] }],
+        requiredKeywords: [
+          { pattern: "PRIMARY\\s+KEY", label: "PRIMARY KEY" },
+          { pattern: "INSERT\\s+INTO", label: "lệnh INSERT INTO" }
+        ],
+        minRows: { table: "THELOAI", count: 1 }
+      }
+    },
+
+    /* ===================== 61–70: TRUNG BÌNH — CHECK, KHÓA KẾT HỢP, FOREIGN KEY, ALTER, DROP, INDEX ===================== */
+    {
+      id: "sql_61",
+      number: 61,
+      level: "Trung bình",
+      topic: "DDL — CHECK",
+      title: "Tạo bảng DIEMTHI với ràng buộc miền giá trị CHECK",
+      prompt: "Tạo bảng DIEMTHI gồm: MaSV (VARCHAR(10)), MaMH (VARCHAR(10)), Diem (DECIMAL(4,2)) có ràng buộc CHECK kiểm tra Diem nằm trong đoạn 0 đến 10.",
+      hint: "Dùng CHECK (Diem >= 0 AND Diem <= 10) hoặc CHECK (Diem BETWEEN 0 AND 10).",
+      solution: `CREATE TABLE DIEMTHI (
+  MaSV VARCHAR(10),
+  MaMH VARCHAR(10),
+  Diem DECIMAL(4,2) CHECK (Diem >= 0 AND Diem <= 10)
+);`,
+      type: "ddl",
+      ddlSpec: {
+        tables: [{ name: "DIEMTHI", columns: ["MaSV", "MaMH", "Diem"] }],
+        requiredKeywords: [{ pattern: "CHECK\\s*\\(", label: "ràng buộc CHECK cho Diem" }]
+      }
+    },
+    {
+      id: "sql_62",
+      number: 62,
+      level: "Trung bình",
+      topic: "DDL — Composite PK",
+      title: "Tạo bảng DANGKY có khóa chính kết hợp (2 cột)",
+      prompt: "Tạo bảng DANGKY gồm: MaSV (VARCHAR(10)), MaMH (VARCHAR(10)), HocKy (VARCHAR(20)) với khóa chính kết hợp là (MaSV, MaMH).",
+      hint: "Khai báo ở mức bảng: PRIMARY KEY (MaSV, MaMH).",
+      solution: `CREATE TABLE DANGKY (
+  MaSV VARCHAR(10),
+  MaMH VARCHAR(10),
+  HocKy VARCHAR(20),
+  PRIMARY KEY (MaSV, MaMH)
+);`,
+      type: "ddl",
+      ddlSpec: {
+        tables: [{ name: "DANGKY", columns: ["MaSV", "MaMH", "HocKy"] }],
+        requiredKeywords: [
+          { pattern: "PRIMARY\\s+KEY\\s*\\(\\s*MaSV\\s*,\\s*MaMH\\s*\\)", label: "khóa chính kết hợp PRIMARY KEY (MaSV, MaMH)" }
+        ]
+      }
+    },
+    {
+      id: "sql_63",
+      number: 63,
+      level: "Trung bình",
+      topic: "DDL — CHECK IN",
+      title: "Tạo bảng DONHANG với danh sách trạng thái hợp lệ",
+      prompt: "Tạo bảng DONHANG gồm: MaDH (VARCHAR(10) PRIMARY KEY), NgayDat (DATE), TrangThai (VARCHAR(20)) với ràng buộc CHECK (TrangThai IN ('Moi', 'DangGiao', 'HoanThanh')).",
+      hint: "Dùng CHECK (TrangThai IN ('Moi', 'DangGiao', 'HoanThanh')).",
+      solution: `CREATE TABLE DONHANG (
+  MaDH VARCHAR(10) PRIMARY KEY,
+  NgayDat DATE,
+  TrangThai VARCHAR(20) CHECK (TrangThai IN ('Moi', 'DangGiao', 'HoanThanh'))
+);`,
+      type: "ddl",
+      ddlSpec: {
+        tables: [{ name: "DONHANG", columns: ["MaDH", "NgayDat", "TrangThai"] }],
+        requiredKeywords: [
+          { pattern: "PRIMARY\\s+KEY", label: "PRIMARY KEY" },
+          { pattern: "CHECK\\s*\\(.*IN\\s*\\(", label: "ràng buộc CHECK (... IN (...))" }
+        ]
+      }
+    },
+    {
+      id: "sql_64",
+      number: 64,
+      level: "Trung bình",
+      topic: "DDL — FOREIGN KEY",
+      title: "Tạo bảng HOSO có khóa ngoại tham chiếu KHOA",
+      prompt: "Tạo bảng HOSO gồm: MaHS (VARCHAR(10) PRIMARY KEY), HoTen (VARCHAR(100) NOT NULL), Tuoi (INT), MaKhoa (VARCHAR(10)) với khóa ngoại MaKhoa tham chiếu KHOA(MaKhoa).",
+      hint: "Khai báo FOREIGN KEY (MaKhoa) REFERENCES KHOA(MaKhoa) (hoặc REFERENCES KHOA(MaKhoa) trên cột MaKhoa).",
+      solution: `CREATE TABLE HOSO (
+  MaHS VARCHAR(10) PRIMARY KEY,
+  HoTen VARCHAR(100) NOT NULL,
+  Tuoi INT,
+  MaKhoa VARCHAR(10),
+  FOREIGN KEY (MaKhoa) REFERENCES KHOA(MaKhoa)
+);`,
+      type: "ddl",
+      ddlSpec: {
+        tables: [{ name: "HOSO", columns: ["MaHS", "HoTen", "Tuoi", "MaKhoa"] }],
+        requiredKeywords: [
+          { pattern: "PRIMARY\\s+KEY", label: "PRIMARY KEY" },
+          { pattern: "REFERENCES\\s+KHOA\\s*\\(\\s*MaKhoa\\s*\\)", label: "khóa ngoại REFERENCES KHOA(MaKhoa)" }
+        ]
+      }
+    },
+    {
+      id: "sql_65",
+      number: 65,
+      level: "Trung bình",
+      topic: "DDL — FK & CHECK",
+      title: "Tạo bảng LOPHOCPHAN tham chiếu MONHOC kèm CHECK",
+      prompt: "Tạo bảng LOPHOCPHAN gồm: MaLHP (VARCHAR(10) PRIMARY KEY), MaMH (VARCHAR(10)), HocKy (VARCHAR(20)), SiSoToiDa (INT CHECK (SiSoToiDa > 0)), với MaMH tham chiếu MONHOC(MaMH).",
+      hint: "Kết hợp PRIMARY KEY, CHECK (SiSoToiDa > 0) và FOREIGN KEY (MaMH) REFERENCES MONHOC(MaMH).",
+      solution: `CREATE TABLE LOPHOCPHAN (
+  MaLHP VARCHAR(10) PRIMARY KEY,
+  MaMH VARCHAR(10),
+  HocKy VARCHAR(20),
+  SiSoToiDa INT CHECK (SiSoToiDa > 0),
+  FOREIGN KEY (MaMH) REFERENCES MONHOC(MaMH)
+);`,
+      type: "ddl",
+      ddlSpec: {
+        tables: [{ name: "LOPHOCPHAN", columns: ["MaLHP", "MaMH", "HocKy", "SiSoToiDa"] }],
+        requiredKeywords: [
+          { pattern: "PRIMARY\\s+KEY", label: "PRIMARY KEY" },
+          { pattern: "CHECK\\s*\\(", label: "ràng buộc CHECK (SiSoToiDa > 0)" },
+          { pattern: "REFERENCES\\s+MONHOC\\s*\\(\\s*MaMH\\s*\\)", label: "khóa ngoại REFERENCES MONHOC(MaMH)" }
+        ]
+      }
+    },
+    {
+      id: "sql_66",
+      number: 66,
+      level: "Trung bình",
+      topic: "DDL — Composite PK & CHECK",
+      title: "Tạo bảng PHANCONG có khóa chính 2 cột và CHECK",
+      prompt: "Tạo bảng PHANCONG gồm: MaNV (VARCHAR(10)), MaDA (VARCHAR(10)), SoGio (INT CHECK (SoGio >= 0)) với khóa chính kết hợp (MaNV, MaDA).",
+      hint: "Dùng PRIMARY KEY (MaNV, MaDA) và CHECK (SoGio >= 0).",
+      solution: `CREATE TABLE PHANCONG (
+  MaNV VARCHAR(10),
+  MaDA VARCHAR(10),
+  SoGio INT CHECK (SoGio >= 0),
+  PRIMARY KEY (MaNV, MaDA)
+);`,
+      type: "ddl",
+      ddlSpec: {
+        tables: [{ name: "PHANCONG", columns: ["MaNV", "MaDA", "SoGio"] }],
+        requiredKeywords: [
+          { pattern: "PRIMARY\\s+KEY\\s*\\(\\s*MaNV\\s*,\\s*MaDA\\s*\\)", label: "PRIMARY KEY (MaNV, MaDA)" },
+          { pattern: "CHECK\\s*\\(", label: "ràng buộc CHECK cho SoGio" }
+        ]
+      }
+    },
+    {
+      id: "sql_67",
+      number: 67,
+      level: "Trung bình",
+      topic: "DDL — ALTER TABLE ADD",
+      title: "Thêm cột Email vào bảng SINHVIEN đã có",
+      prompt: "Dùng lệnh ALTER TABLE để thêm cột Email (VARCHAR(100)) vào bảng SINHVIEN hiện có trong hệ thống.",
+      hint: "Dùng ALTER TABLE SINHVIEN ADD COLUMN Email VARCHAR(100);",
+      solution: "ALTER TABLE SINHVIEN ADD COLUMN Email VARCHAR(100);",
+      type: "ddl",
+      ddlSpec: {
+        tables: [{ name: "SINHVIEN", columns: ["MaSV", "HoTen", "Email"] }],
+        requiredKeywords: [{ pattern: "ALTER\\s+TABLE\\s+SINHVIEN", label: "lệnh ALTER TABLE SINHVIEN" }]
+      }
+    },
+    {
+      id: "sql_68",
+      number: 68,
+      level: "Trung bình",
+      topic: "DDL — ALTER TABLE ADD",
+      title: "Thêm cột TrangThai vào bảng MONHOC",
+      prompt: "Dùng lệnh ALTER TABLE để thêm cột TrangThai (VARCHAR(20)) vào bảng MONHOC hiện có.",
+      hint: "Dùng ALTER TABLE MONHOC ADD COLUMN TrangThai VARCHAR(20);",
+      solution: "ALTER TABLE MONHOC ADD COLUMN TrangThai VARCHAR(20);",
+      type: "ddl",
+      ddlSpec: {
+        tables: [{ name: "MONHOC", columns: ["MaMH", "TenMH", "TrangThai"] }],
+        requiredKeywords: [{ pattern: "ALTER\\s+TABLE\\s+MONHOC", label: "lệnh ALTER TABLE MONHOC" }]
+      }
+    },
+    {
+      id: "sql_69",
+      number: 69,
+      level: "Trung bình",
+      topic: "DDL — DROP TABLE",
+      title: "Xóa bảng KETQUA khỏi CSDL",
+      prompt: "Viết lệnh DDL xóa hoàn toàn bảng KETQUA (cả dữ liệu lẫn cấu trúc) khỏi cơ sở dữ liệu.",
+      hint: "Dùng DROP TABLE KETQUA;",
+      solution: "DROP TABLE KETQUA;",
+      type: "ddl",
+      ddlSpec: {
+        droppedTables: ["KETQUA"],
+        requiredKeywords: [{ pattern: "DROP\\s+TABLE\\s+.*KETQUA", label: "lệnh DROP TABLE KETQUA" }]
+      }
+    },
+    {
+      id: "sql_70",
+      number: 70,
+      level: "Trung bình",
+      topic: "DDL — CREATE INDEX",
+      title: "Tạo chỉ mục Index tăng tốc tìm kiếm theo HoTen",
+      prompt: "Viết lệnh tạo chỉ mục (Index) có tên idx_sv_hoten trên cột HoTen của bảng SINHVIEN.",
+      hint: "Dùng CREATE INDEX idx_sv_hoten ON SINHVIEN(HoTen);",
+      solution: "CREATE INDEX idx_sv_hoten ON SINHVIEN(HoTen);",
+      type: "ddl",
+      ddlSpec: {
+        tables: [{ name: "SINHVIEN", columns: ["MaSV", "HoTen"] }],
+        requiredKeywords: [
+          { pattern: "CREATE\\s+(UNIQUE\\s+)?INDEX\\s+idx_sv_hoten\\s+ON\\s+SINHVIEN\\s*\\(\\s*HoTen\\s*\\)", label: "CREATE INDEX idx_sv_hoten ON SINHVIEN(HoTen)" }
+        ]
+      }
+    },
+
+    /* ===================== 71–80: KHÓ — ĐA KHÓA NGOẠI, CASCADE, SELF-FK, TẠO NHIỀU BẢNG TỪ ER/EER ===================== */
+    {
+      id: "sql_71",
+      number: 71,
+      level: "Khó",
+      topic: "DDL — Đa ràng buộc CHECK",
+      title: "Tạo bảng CHITIET_HD có khóa chính kết hợp & 2 CHECK",
+      prompt: "Tạo bảng CHITIET_HD gồm: MaHD (VARCHAR(10)), MaSP (VARCHAR(10)), SoLuong (INT CHECK (SoLuong > 0)), DonGia (DECIMAL(10,2) CHECK (DonGia >= 0)), khóa chính kết hợp (MaHD, MaSP).",
+      hint: "Khai báo PRIMARY KEY (MaHD, MaSP) cùng 2 ràng buộc CHECK cho SoLuong > 0 và DonGia >= 0.",
+      solution: `CREATE TABLE CHITIET_HD (
+  MaHD VARCHAR(10),
+  MaSP VARCHAR(10),
+  SoLuong INT CHECK (SoLuong > 0),
+  DonGia DECIMAL(10,2) CHECK (DonGia >= 0),
+  PRIMARY KEY (MaHD, MaSP)
+);`,
+      type: "ddl",
+      ddlSpec: {
+        tables: [{ name: "CHITIET_HD", columns: ["MaHD", "MaSP", "SoLuong", "DonGia"] }],
+        requiredKeywords: [
+          { pattern: "PRIMARY\\s+KEY\\s*\\(\\s*MaHD\\s*,\\s*MaSP\\s*\\)", label: "PRIMARY KEY (MaHD, MaSP)" },
+          { pattern: "SoLuong\\s*>\\s*0", label: "CHECK SoLuong > 0" },
+          { pattern: "DonGia\\s*>=\\s*0", label: "CHECK DonGia >= 0" }
+        ]
+      }
+    },
+    {
+      id: "sql_72",
+      number: 72,
+      level: "Khó",
+      topic: "DDL — ON DELETE CASCADE",
+      title: "Tạo bảng PHIEUMUON với 2 khóa ngoại & ON DELETE CASCADE",
+      prompt: "Tạo bảng PHIEUMUON(MaPM VARCHAR(10) PRIMARY KEY, MaSV VARCHAR(10), MaMH VARCHAR(10), NgayMuon DATE) có 2 khóa ngoại tham chiếu SINHVIEN(MaSV) và MONHOC(MaMH), trong đó khóa ngoại tới SINHVIEN có ON DELETE CASCADE.",
+      hint: "Dùng FOREIGN KEY (MaSV) REFERENCES SINHVIEN(MaSV) ON DELETE CASCADE và FOREIGN KEY (MaMH) REFERENCES MONHOC(MaMH).",
+      solution: `CREATE TABLE PHIEUMUON (
+  MaPM VARCHAR(10) PRIMARY KEY,
+  MaSV VARCHAR(10),
+  MaMH VARCHAR(10),
+  NgayMuon DATE,
+  FOREIGN KEY (MaSV) REFERENCES SINHVIEN(MaSV) ON DELETE CASCADE,
+  FOREIGN KEY (MaMH) REFERENCES MONHOC(MaMH)
+);`,
+      type: "ddl",
+      ddlSpec: {
+        tables: [{ name: "PHIEUMUON", columns: ["MaPM", "MaSV", "MaMH", "NgayMuon"] }],
+        requiredKeywords: [
+          { pattern: "PRIMARY\\s+KEY", label: "PRIMARY KEY" },
+          { pattern: "REFERENCES\\s+SINHVIEN\\s*\\(\\s*MaSV\\s*\\)", label: "FK REFERENCES SINHVIEN(MaSV)" },
+          { pattern: "ON\\s+DELETE\\s+CASCADE", label: "ON DELETE CASCADE" },
+          { pattern: "REFERENCES\\s+MONHOC\\s*\\(\\s*MaMH\\s*\\)", label: "FK REFERENCES MONHOC(MaMH)" }
+        ]
+      }
+    },
+    {
+      id: "sql_73",
+      number: 73,
+      level: "Khó",
+      topic: "DDL — Self-Referencing FK",
+      title: "Tạo bảng tự tham chiếu NHANVIEN_CTY (Quản lý — Nhân viên)",
+      prompt: "Tạo bảng NHANVIEN_CTY(MaNV VARCHAR(10) PRIMARY KEY, HoTen VARCHAR(100) NOT NULL, MaQuanLy VARCHAR(10)) với khóa ngoại MaQuanLy tự tham chiếu về chính NHANVIEN_CTY(MaNV).",
+      hint: "Khai báo FOREIGN KEY (MaQuanLy) REFERENCES NHANVIEN_CTY(MaNV).",
+      solution: `CREATE TABLE NHANVIEN_CTY (
+  MaNV VARCHAR(10) PRIMARY KEY,
+  HoTen VARCHAR(100) NOT NULL,
+  MaQuanLy VARCHAR(10),
+  FOREIGN KEY (MaQuanLy) REFERENCES NHANVIEN_CTY(MaNV)
+);`,
+      type: "ddl",
+      ddlSpec: {
+        tables: [{ name: "NHANVIEN_CTY", columns: ["MaNV", "HoTen", "MaQuanLy"] }],
+        requiredKeywords: [
+          { pattern: "PRIMARY\\s+KEY", label: "PRIMARY KEY" },
+          { pattern: "REFERENCES\\s+NHANVIEN_CTY\\s*\\(\\s*MaNV\\s*\\)", label: "khóa ngoại tự tham chiếu NHANVIEN_CTY(MaNV)" }
+        ]
+      }
+    },
+    {
+      id: "sql_74",
+      number: 74,
+      level: "Khó",
+      topic: "DDL — Quan hệ 1–N (2 bảng)",
+      title: "Tạo 2 bảng DANHMUC và HANGHOA có liên kết 1–N",
+      prompt: "Viết 2 lệnh CREATE TABLE liên tiếp: (1) DANHMUC(MaDM VARCHAR(10) PRIMARY KEY, TenDM VARCHAR(100) NOT NULL) và (2) HANGHOA(MaHH VARCHAR(10) PRIMARY KEY, TenHH VARCHAR(100), Gia INT, MaDM VARCHAR(10)) có khóa ngoại MaDM tham chiếu DANHMUC(MaDM).",
+      hint: "Tạo bảng cha DANHMUC trước, rồi tạo bảng con HANGHOA có FOREIGN KEY (MaDM) REFERENCES DANHMUC(MaDM).",
+      solution: `CREATE TABLE DANHMUC (
+  MaDM VARCHAR(10) PRIMARY KEY,
+  TenDM VARCHAR(100) NOT NULL
+);
+
+CREATE TABLE HANGHOA (
+  MaHH VARCHAR(10) PRIMARY KEY,
+  TenHH VARCHAR(100),
+  Gia INT,
+  MaDM VARCHAR(10),
+  FOREIGN KEY (MaDM) REFERENCES DANHMUC(MaDM)
+);`,
+      type: "ddl",
+      ddlSpec: {
+        tables: [
+          { name: "DANHMUC", columns: ["MaDM", "TenDM"] },
+          { name: "HANGHOA", columns: ["MaHH", "TenHH", "Gia", "MaDM"] }
+        ],
+        requiredKeywords: [
+          { pattern: "REFERENCES\\s+DANHMUC\\s*\\(\\s*MaDM\\s*\\)", label: "khóa ngoại REFERENCES DANHMUC(MaDM)" }
+        ]
+      }
+    },
+    {
+      id: "sql_75",
+      number: 75,
+      level: "Khó",
+      topic: "DDL — Quan hệ 1–1 (UNIQUE FK)",
+      title: "Tạo 2 bảng HOCVIEN và THE_HV có quan hệ 1–1 chặt chẽ",
+      prompt: "Tạo 2 bảng: HOCVIEN(MaHV VARCHAR(10) PRIMARY KEY, HoTen VARCHAR(100)) và THE_HV(MaThe VARCHAR(10) PRIMARY KEY, MaHV VARCHAR(10) UNIQUE, NgayCap DATE) với MaHV tham chiếu HOCVIEN(MaHV) (đảm bảo 1–1 bằng UNIQUE).",
+      hint: "Đặt UNIQUE trên MaHV ở bảng THE_HV và thêm FOREIGN KEY (MaHV) REFERENCES HOCVIEN(MaHV).",
+      solution: `CREATE TABLE HOCVIEN (
+  MaHV VARCHAR(10) PRIMARY KEY,
+  HoTen VARCHAR(100)
+);
+
+CREATE TABLE THE_HV (
+  MaThe VARCHAR(10) PRIMARY KEY,
+  MaHV VARCHAR(10) UNIQUE,
+  NgayCap DATE,
+  FOREIGN KEY (MaHV) REFERENCES HOCVIEN(MaHV)
+);`,
+      type: "ddl",
+      ddlSpec: {
+        tables: [
+          { name: "HOCVIEN", columns: ["MaHV", "HoTen"] },
+          { name: "THE_HV", columns: ["MaThe", "MaHV", "NgayCap"] }
+        ],
+        requiredKeywords: [
+          { pattern: "UNIQUE", label: "UNIQUE trên MaHV để đảm bảo quan hệ 1–1" },
+          { pattern: "REFERENCES\\s+HOCVIEN\\s*\\(\\s*MaHV\\s*\\)", label: "khóa ngoại REFERENCES HOCVIEN(MaHV)" }
+        ]
+      }
+    },
+    {
+      id: "sql_76",
+      number: 76,
+      level: "Khó",
+      topic: "DDL — Quan hệ M–N (3 bảng)",
+      title: "Tạo 3 bảng TACGIA, DAUSACH và bảng trung gian VIETSACH",
+      prompt: "Tạo 3 bảng cho quan hệ M–N: TACGIA(MaTG VARCHAR(10) PRIMARY KEY, TenTG VARCHAR(100)), DAUSACH(MaSach VARCHAR(10) PRIMARY KEY, TenSach VARCHAR(100)), và VIETSACH(MaTG VARCHAR(10), MaSach VARCHAR(10), VaiTro VARCHAR(50)) có khóa chính kết hợp (MaTG, MaSach) và 2 khóa ngoại tham chiếu 2 bảng trên.",
+      hint: "Tạo 2 bảng thực thể TACGIA, DAUSACH trước, sau đó tạo bảng liên kết VIETSACH với PRIMARY KEY (MaTG, MaSach) và 2 FOREIGN KEY.",
+      solution: `CREATE TABLE TACGIA (
+  MaTG VARCHAR(10) PRIMARY KEY,
+  TenTG VARCHAR(100)
+);
+
+CREATE TABLE DAUSACH (
+  MaSach VARCHAR(10) PRIMARY KEY,
+  TenSach VARCHAR(100)
+);
+
+CREATE TABLE VIETSACH (
+  MaTG VARCHAR(10),
+  MaSach VARCHAR(10),
+  VaiTro VARCHAR(50),
+  PRIMARY KEY (MaTG, MaSach),
+  FOREIGN KEY (MaTG) REFERENCES TACGIA(MaTG),
+  FOREIGN KEY (MaSach) REFERENCES DAUSACH(MaSach)
+);`,
+      type: "ddl",
+      ddlSpec: {
+        tables: [
+          { name: "TACGIA", columns: ["MaTG", "TenTG"] },
+          { name: "DAUSACH", columns: ["MaSach", "TenSach"] },
+          { name: "VIETSACH", columns: ["MaTG", "MaSach", "VaiTro"] }
+        ],
+        requiredKeywords: [
+          { pattern: "PRIMARY\\s+KEY\\s*\\(\\s*MaTG\\s*,\\s*MaSach\\s*\\)", label: "PRIMARY KEY (MaTG, MaSach)" },
+          { pattern: "REFERENCES\\s+TACGIA\\s*\\(\\s*MaTG\\s*\\)", label: "FK REFERENCES TACGIA(MaTG)" },
+          { pattern: "REFERENCES\\s+DAUSACH\\s*\\(\\s*MaSach\\s*\\)", label: "FK REFERENCES DAUSACH(MaSach)" }
+        ]
+      }
+    },
+    {
+      id: "sql_77",
+      number: 77,
+      level: "Khó",
+      topic: "DDL — Thực thể yếu (ER → SQL)",
+      title: "Ánh xạ Thực thể yếu: HOADON & DONGHOADON",
+      prompt: "Tạo 2 bảng ánh xạ thực thể yếu: HOADON(MaHD VARCHAR(10) PRIMARY KEY, NgayLap DATE) và DONGHOADON(MaHD VARCHAR(10), STT INT, TenHang VARCHAR(100), ThanhTien INT) có khóa chính kết hợp (MaHD, STT) và khóa ngoại MaHD tham chiếu HOADON(MaHD) ON DELETE CASCADE.",
+      hint: "Thực thể yếu DONGHOADON luôn dùng PRIMARY KEY (MaHD, STT) và ON DELETE CASCADE khi xóa HOADON.",
+      solution: `CREATE TABLE HOADON (
+  MaHD VARCHAR(10) PRIMARY KEY,
+  NgayLap DATE
+);
+
+CREATE TABLE DONGHOADON (
+  MaHD VARCHAR(10),
+  STT INT,
+  TenHang VARCHAR(100),
+  ThanhTien INT,
+  PRIMARY KEY (MaHD, STT),
+  FOREIGN KEY (MaHD) REFERENCES HOADON(MaHD) ON DELETE CASCADE
+);`,
+      type: "ddl",
+      ddlSpec: {
+        tables: [
+          { name: "HOADON", columns: ["MaHD", "NgayLap"] },
+          { name: "DONGHOADON", columns: ["MaHD", "STT", "TenHang", "ThanhTien"] }
+        ],
+        requiredKeywords: [
+          { pattern: "PRIMARY\\s+KEY\\s*\\(\\s*MaHD\\s*,\\s*STT\\s*\\)", label: "PRIMARY KEY (MaHD, STT)" },
+          { pattern: "REFERENCES\\s+HOADON\\s*\\(\\s*MaHD\\s*\\)", label: "FK REFERENCES HOADON(MaHD)" },
+          { pattern: "ON\\s+DELETE\\s+CASCADE", label: "ON DELETE CASCADE" }
+        ]
+      }
+    },
+    {
+      id: "sql_78",
+      number: 78,
+      level: "Khó",
+      topic: "DDL — EER ISA Overlapping",
+      title: "Ánh xạ EER ISA (Overlapping): NGUOI → HOCSINH / GIAOVIEN",
+      prompt: "Ánh xạ lược đồ EER ISA chồng chéo thành 3 bảng: NGUOI(MaNguoi VARCHAR(10) PRIMARY KEY, HoTen VARCHAR(100)), HOCSINH(MaNguoi VARCHAR(10) PRIMARY KEY, Lop VARCHAR(20)) và GIAOVIEN(MaNguoi VARCHAR(10) PRIMARY KEY, BoMon VARCHAR(50)) với MaNguoi ở 2 bảng con đều là khóa ngoại tham chiếu NGUOI(MaNguoi).",
+      hint: "Cả HOCSINH và GIAOVIEN đều lấy MaNguoi làm PRIMARY KEY đồng thời có FOREIGN KEY (MaNguoi) REFERENCES NGUOI(MaNguoi).",
+      solution: `CREATE TABLE NGUOI (
+  MaNguoi VARCHAR(10) PRIMARY KEY,
+  HoTen VARCHAR(100)
+);
+
+CREATE TABLE HOCSINH (
+  MaNguoi VARCHAR(10) PRIMARY KEY,
+  Lop VARCHAR(20),
+  FOREIGN KEY (MaNguoi) REFERENCES NGUOI(MaNguoi)
+);
+
+CREATE TABLE GIAOVIEN (
+  MaNguoi VARCHAR(10) PRIMARY KEY,
+  BoMon VARCHAR(50),
+  FOREIGN KEY (MaNguoi) REFERENCES NGUOI(MaNguoi)
+);`,
+      type: "ddl",
+      ddlSpec: {
+        tables: [
+          { name: "NGUOI", columns: ["MaNguoi", "HoTen"] },
+          { name: "HOCSINH", columns: ["MaNguoi", "Lop"] },
+          { name: "GIAOVIEN", columns: ["MaNguoi", "BoMon"] }
+        ],
+        requiredKeywords: [
+          { pattern: "REFERENCES\\s+NGUOI\\s*\\(\\s*MaNguoi\\s*\\)", label: "khóa ngoại REFERENCES NGUOI(MaNguoi)" }
+        ]
+      }
+    },
+    {
+      id: "sql_79",
+      number: 79,
+      level: "Khó",
+      topic: "DDL — Đa liên kết N:1 cùng bảng",
+      title: "Ánh xạ 2 liên kết N:1: SANBAY & CHUYENBAY (Đi / Đến)",
+      prompt: "Tạo 2 bảng: SANBAY(MaSB VARCHAR(10) PRIMARY KEY, TenSB VARCHAR(100)) và CHUYENBAY(MaCB VARCHAR(10) PRIMARY KEY, MaSBDi VARCHAR(10) NOT NULL, MaSBDen VARCHAR(10) NOT NULL) với cả MaSBDi và MaSBDen đều là khóa ngoại tham chiếu SANBAY(MaSB).",
+      hint: "Khai báo 2 FOREIGN KEY riêng biệt: FOREIGN KEY (MaSBDi) REFERENCES SANBAY(MaSB) và FOREIGN KEY (MaSBDen) REFERENCES SANBAY(MaSB).",
+      solution: `CREATE TABLE SANBAY (
+  MaSB VARCHAR(10) PRIMARY KEY,
+  TenSB VARCHAR(100)
+);
+
+CREATE TABLE CHUYENBAY (
+  MaCB VARCHAR(10) PRIMARY KEY,
+  MaSBDi VARCHAR(10) NOT NULL,
+  MaSBDen VARCHAR(10) NOT NULL,
+  FOREIGN KEY (MaSBDi) REFERENCES SANBAY(MaSB),
+  FOREIGN KEY (MaSBDen) REFERENCES SANBAY(MaSB)
+);`,
+      type: "ddl",
+      ddlSpec: {
+        tables: [
+          { name: "SANBAY", columns: ["MaSB", "TenSB"] },
+          { name: "CHUYENBAY", columns: ["MaCB", "MaSBDi", "MaSBDen"] }
+        ],
+        requiredKeywords: [
+          { pattern: "FOREIGN\\s+KEY\\s*\\(\\s*MaSBDi\\s*\\)\\s+REFERENCES\\s+SANBAY\\s*\\(\\s*MaSB\\s*\\)", label: "FK MaSBDi → SANBAY(MaSB)" },
+          { pattern: "FOREIGN\\s+KEY\\s*\\(\\s*MaSBDen\\s*\\)\\s+REFERENCES\\s+SANBAY\\s*\\(\\s*MaSB\\s*\\)", label: "FK MaSBDen → SANBAY(MaSB)" }
+        ]
+      }
+    },
+    {
+      id: "sql_80",
+      number: 80,
+      level: "Khó",
+      topic: "DDL — Tổng hợp hoàn chỉnh",
+      title: "Tạo bảng BANGDIEM_MOI đầy đủ PK 3 cột, 2 FK, DEFAULT & CHECK",
+      prompt: "Tạo bảng BANGDIEM_MOI(MaSV VARCHAR(10), MaMH VARCHAR(10), LanThi INT DEFAULT 1, Diem DECIMAL(4,2) CHECK (Diem BETWEEN 0 AND 10), GhiChu VARCHAR(200)) với khóa chính 3 cột (MaSV, MaMH, LanThi) và 2 khóa ngoại tham chiếu SINHVIEN(MaSV) và MONHOC(MaMH).",
+      hint: "Kết hợp DEFAULT 1 cho LanThi, CHECK (Diem BETWEEN 0 AND 10), PRIMARY KEY (MaSV, MaMH, LanThi) và 2 FOREIGN KEY.",
+      solution: `CREATE TABLE BANGDIEM_MOI (
+  MaSV VARCHAR(10),
+  MaMH VARCHAR(10),
+  LanThi INT DEFAULT 1,
+  Diem DECIMAL(4,2) CHECK (Diem BETWEEN 0 AND 10),
+  GhiChu VARCHAR(200),
+  PRIMARY KEY (MaSV, MaMH, LanThi),
+  FOREIGN KEY (MaSV) REFERENCES SINHVIEN(MaSV),
+  FOREIGN KEY (MaMH) REFERENCES MONHOC(MaMH)
+);`,
+      type: "ddl",
+      ddlSpec: {
+        tables: [{ name: "BANGDIEM_MOI", columns: ["MaSV", "MaMH", "LanThi", "Diem", "GhiChu"] }],
+        requiredKeywords: [
+          { pattern: "DEFAULT\\s+1", label: "DEFAULT 1 cho LanThi" },
+          { pattern: "CHECK\\s*\\(", label: "CHECK cho Diem (0..10)" },
+          { pattern: "PRIMARY\\s+KEY\\s*\\(\\s*MaSV\\s*,\\s*MaMH\\s*,\\s*LanThi\\s*\\)", label: "PRIMARY KEY (MaSV, MaMH, LanThi)" },
+          { pattern: "REFERENCES\\s+SINHVIEN\\s*\\(\\s*MaSV\\s*\\)", label: "FK REFERENCES SINHVIEN(MaSV)" },
+          { pattern: "REFERENCES\\s+MONHOC\\s*\\(\\s*MaMH\\s*\\)", label: "FK REFERENCES MONHOC(MaMH)" }
+        ]
+      }
     }
   ]
 };

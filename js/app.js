@@ -257,7 +257,7 @@
         chapters: ["Ôn luyện", "8 Chương"],
         theory: ["Ôn luyện", "Lý thuyết chương"],
         "chapter-quiz": ["Ôn luyện", "Trắc nghiệm chương"],
-        sql: state.sqlTab === "practice" ? ["Thi thực hành", "50 Bài chấm code"] : ["Code SQL", "Lý thuyết & Ví dụ"],
+        sql: state.sqlTab === "practice" ? ["Thi thực hành", "80 Bài chấm code"] : ["Code SQL", "Lý thuyết & Ví dụ"],
         exams: ["Thi lý thuyết", "10 Đề tổng hợp"],
         "exam-run": ["Thi lý thuyết", "Đang làm bài"],
         "exam-result": ["Thi lý thuyết", "Kết quả"],
@@ -458,7 +458,7 @@
           ${iciclesSvg}
           <div class="dash-panel-head">
             <span class="dash-panel-title">${ICONS.code} Thực hành Code SQL</span>
-            <button class="dash-panel-link" id="dash-go-sql-all">50 bài →</button>
+            <button class="dash-panel-link" id="dash-go-sql-all">80 bài →</button>
           </div>
           <div class="dash-panel-body">
             <button class="dash-row" id="dash-sql-theory">
@@ -1717,7 +1717,143 @@
   function normalizeSqlInput(sql) {
     return String(sql || "")
       .replace(/\bN'((?:''|[^'])*)'/g, "'$1'")
+      .replace(/\bNVARCHAR\b/gi, "VARCHAR")
       .trim();
+  }
+
+  function stripSqlComments(sql) {
+    return String(sql || "")
+      .replace(/--[^\n]*/g, " ")
+      .replace(/\/\*[\s\S]*?\*\//g, " ");
+  }
+
+  function runDdlOnFreshDB(rawSql, ex) {
+    const cleaned = normalizeSqlInput(rawSql);
+    if (!cleaned) {
+      return { ok: false, error: "Bạn chưa nhập câu lệnh SQL nào." };
+    }
+    try {
+      const db = createJudgeDB();
+      // Split statements by ';' and execute sequentially so multi-table CREATE TABLE works reliably
+      const stmts = cleaned
+        .split(";")
+        .map((s) => s.trim())
+        .filter(Boolean);
+      if (stmts.length === 0) {
+        return { ok: false, error: "Bạn chưa nhập câu lệnh SQL nào." };
+      }
+      for (const st of stmts) {
+        // Strip ON DELETE/UPDATE actions before AlaSQL parse (still checked by gradeDdlResult on original SQL)
+        const execStmt = st.replace(/\bON\s+(?:DELETE|UPDATE)\s+(?:CASCADE|SET\s+NULL|RESTRICT|NO\s+ACTION)\b/gi, "");
+        db.exec(execStmt);
+      }
+
+      // Build case-insensitive table map
+      const tableMap = {};
+      Object.keys(db.tables).forEach((tName) => {
+        tableMap[tName.toLowerCase()] = { realName: tName, tbl: db.tables[tName] };
+      });
+
+      const spec = ex.ddlSpec || {};
+      const summaryRows = [];
+
+      // Collect schema summary of target tables (or dropped tables)
+      if (spec.tables && spec.tables.length) {
+        for (const reqT of spec.tables) {
+          const hit = tableMap[reqT.name.toLowerCase()];
+          if (hit) {
+            const cols = (hit.tbl.columns || []).map((c) => c.columnid);
+            summaryRows.push({
+              Bang: hit.realName,
+              SoCot: cols.length,
+              CacCot: cols.join(", "),
+              SoDong: (hit.tbl.data || []).length
+            });
+          }
+        }
+      } else if (spec.droppedTables && spec.droppedTables.length) {
+        for (const dt of spec.droppedTables) {
+          const stillExists = !!tableMap[dt.toLowerCase()];
+          summaryRows.push({
+            Bang: dt,
+            TrangThai: stillExists ? "Vẫn còn tồn tại" : "Đã xóa khỏi CSDL"
+          });
+        }
+      }
+
+      return { ok: true, db, tableMap, rows: summaryRows, cleaned };
+    } catch (err) {
+      return { ok: false, error: err && err.message ? err.message : String(err) };
+    }
+  }
+
+  function gradeDdlResult(execRes, ex) {
+    const spec = ex.ddlSpec || {};
+    const tableMap = execRes.tableMap || {};
+    const codeNoComments = stripSqlComments(execRes.cleaned);
+
+    // 1. Check required created/altered tables & columns
+    if (spec.tables && spec.tables.length) {
+      for (const reqT of spec.tables) {
+        const hit = tableMap[reqT.name.toLowerCase()];
+        if (!hit) {
+          return {
+            pass: false,
+            reason: `Không tìm thấy bảng "${reqT.name}". Hãy kiểm tra lại tên bảng trong lệnh CREATE TABLE.`
+          };
+        }
+        const actualCols = new Set((hit.tbl.columns || []).map((c) => String(c.columnid).toLowerCase()));
+        const missingCols = (reqT.columns || []).filter((c) => !actualCols.has(c.toLowerCase()));
+        if (missingCols.length > 0) {
+          return {
+            pass: false,
+            reason: `Bảng "${reqT.name}" bị thiếu cột: ${missingCols.join(", ")}.`
+          };
+        }
+      }
+    }
+
+    // 2. Check dropped tables
+    if (spec.droppedTables && spec.droppedTables.length) {
+      for (const dt of spec.droppedTables) {
+        if (tableMap[dt.toLowerCase()]) {
+          return {
+            pass: false,
+            reason: `Bảng "${dt}" vẫn còn tồn tại trong CSDL (hãy dùng DROP TABLE ${dt};).`
+          };
+        }
+      }
+    }
+
+    // 3. Check minRows if INSERT was required
+    if (spec.minRows) {
+      const hit = tableMap[spec.minRows.table.toLowerCase()];
+      const count = hit && hit.tbl.data ? hit.tbl.data.length : 0;
+      if (count < spec.minRows.count) {
+        return {
+          pass: false,
+          reason: `Bảng "${spec.minRows.table}" cần có ít nhất ${spec.minRows.count} dòng dữ liệu (hiện có ${count} dòng).`
+        };
+      }
+    }
+
+    // 4. Check required SQL constraints / clauses
+    if (spec.requiredKeywords && spec.requiredKeywords.length) {
+      for (const rule of spec.requiredKeywords) {
+        const re = new RegExp(rule.pattern, "i");
+        if (!re.test(codeNoComments)) {
+          return {
+            pass: false,
+            reason: `Thiếu hoặc viết chưa đúng yêu cầu: ${rule.label}.`
+          };
+        }
+      }
+    }
+
+    return {
+      pass: true,
+      reason: "Chính xác! Cấu trúc bảng và toàn bộ ràng buộc DDL đều đạt yêu cầu."
+    };
   }
 
   function runSqlOnFreshDB(rawSql, ex) {
@@ -1916,10 +2052,12 @@
     let practiceContent = "";
     if (state.sqlTab === "practice" && practice) {
       const exList = practice.exercises;
-      const judgeLevels = ["Tất cả", "Dễ", "Trung bình", "Khó"];
+      const judgeLevels = ["Tất cả", "Dễ", "Trung bình", "Khó", "Tạo bảng (DDL)"];
       const filteredList =
         state.judgeLevelFilter === "Tất cả"
           ? exList
+          : state.judgeLevelFilter === "Tạo bảng (DDL)"
+          ? exList.filter((e) => e.type === "ddl")
           : exList.filter((e) => e.level === state.judgeLevelFilter);
       const currentEx = exList[state.judgeIndex] || exList[0];
       const isSolved = !!progress.sqlSolved[currentEx.id];
@@ -1957,10 +2095,14 @@
               <div class="judge-verdict-title">${ICONS.xCircle} CHƯA ĐÚNG (FAIL)</div>
               <div>${esc(lastRun.message)}</div>
             </div>
-            <div class="judge-compare-grid">
-              ${renderResultTableHtml(lastRun.userRows, "Kết quả của bạn")}
-              ${renderResultTableHtml(lastRun.expectedRows, "Kết quả mong đợi")}
-            </div>
+            ${
+              lastRun.isDdl
+                ? renderResultTableHtml(lastRun.userRows, "Cấu trúc bảng hiện tại sau khi chạy lệnh của bạn")
+                : `<div class="judge-compare-grid">
+                    ${renderResultTableHtml(lastRun.userRows, "Kết quả của bạn")}
+                    ${renderResultTableHtml(lastRun.expectedRows, "Kết quả mong đợi")}
+                  </div>`
+            }
           `;
         }
       }
@@ -2039,10 +2181,10 @@
 
               <div class="judge-editor-wrap">
                 <div class="judge-editor-bar">
-                  <span>SQL EDITOR • ${esc(currentEx.type === "dml" ? "DML (UPDATE / DELETE)" : "DQL (SELECT)")}</span>
+                  <span>SQL EDITOR • ${esc(currentEx.type === "ddl" ? "DDL (CREATE / ALTER / DROP)" : currentEx.type === "dml" ? "DML (UPDATE / DELETE)" : "DQL (SELECT)")}</span>
                   <span>Ctrl + Enter để Chấm bài</span>
                 </div>
-                <textarea class="judge-textarea" id="judge-sql-input" spellcheck="false" placeholder="-- Nhập câu lệnh SQL của bạn tại đây...\nSELECT ...">${esc(currentCode)}</textarea>
+                <textarea class="judge-textarea" id="judge-sql-input" spellcheck="false" placeholder="${currentEx.type === "ddl" ? "-- Nhập câu lệnh DDL tạo/sửa bảng của bạn tại đây...\nCREATE TABLE ..." : "-- Nhập câu lệnh SQL của bạn tại đây...\nSELECT ..."}">${esc(currentCode)}</textarea>
               </div>
 
               <div class="judge-actions">
@@ -2064,7 +2206,7 @@
       <div class="view-header">
         <div>
           <div class="breadcrumb"><a href="#" onclick="window.__csdlNav('home');return false;">Tổng quan</a> / <span>Code SQL</span></div>
-          <h1>Code SQL — Lý thuyết, Ví dụ &amp; 50 Bài chấm code</h1>
+          <h1>Code SQL — Lý thuyết, Ví dụ &amp; ${totalPractice} Bài chấm code</h1>
         </div>
         <div class="sql-mode-tabs" style="margin:0">
           <button class="sql-mode-btn ${state.sqlTab === "theory" ? "active" : ""}" data-sql-tab="theory">
@@ -2333,6 +2475,14 @@
       });
 
       document.getElementById("judge-btn-run").addEventListener("click", () => {
+        if (currentEx.type === "ddl") {
+          const res = runDdlOnFreshDB(sqlInput.value, currentEx);
+          state.judgeLastRun = res.ok
+            ? { mode: "run", isDdl: true, userRows: res.rows }
+            : { mode: "run", isDdl: true, error: res.error };
+          renderSqlLab();
+          return;
+        }
         const res = runSqlOnFreshDB(sqlInput.value, currentEx);
         if (!res.ok) {
           state.judgeLastRun = { mode: "run", error: res.error };
@@ -2343,6 +2493,28 @@
       });
 
       document.getElementById("judge-btn-grade").addEventListener("click", () => {
+        if (currentEx.type === "ddl") {
+          const execRes = runDdlOnFreshDB(sqlInput.value, currentEx);
+          if (!execRes.ok) {
+            state.judgeLastRun = { mode: "grade", isDdl: true, pass: false, error: execRes.error };
+            renderSqlLab();
+            return;
+          }
+          const cmp = gradeDdlResult(execRes, currentEx);
+          if (cmp.pass) {
+            progress.sqlSolved[currentEx.id] = true;
+            saveProgress();
+          }
+          state.judgeLastRun = {
+            mode: "grade",
+            isDdl: true,
+            pass: cmp.pass,
+            message: cmp.reason,
+            userRows: execRes.rows
+          };
+          renderSqlLab();
+          return;
+        }
         const userRes = runSqlOnFreshDB(sqlInput.value, currentEx);
         if (!userRes.ok) {
           state.judgeLastRun = { mode: "grade", pass: false, error: userRes.error };
