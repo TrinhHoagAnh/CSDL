@@ -2014,7 +2014,7 @@
 
   function buildPracticeSchemaObject(practice) {
     return {
-      name: "QL_SINHVIEN (Dữ liệu thực hành 50 bài)",
+      name: `QL_SINHVIEN (Dữ liệu thực hành ${practice.exercises.length} bài)`,
       tables: practice.tablesMeta.map((t) => ({
         name: t.name,
         columns: t.columns,
@@ -2025,13 +2025,15 @@
     };
   }
 
-  function renderSqlLab() {
+  function renderSqlLab(options = {}) {
     const lab = window.CSDL_DATA?.sqlLab;
     const practice = window.CSDL_DATA?.sqlPractice;
     if (!lab) {
       root.innerHTML = `<div class="loading-state">Không tìm thấy dữ liệu Code SQL.</div>`;
       return;
     }
+    const prevJudgeList = root.querySelector(".judge-list");
+    const savedJudgeScroll = options.resetListScroll ? 0 : (prevJudgeList ? prevJudgeList.scrollTop : 0);
     sqlCopyStore = [];
 
     const totalPractice = practice ? practice.exercises.length : 0;
@@ -2415,35 +2417,56 @@
       });
     });
 
-    /* Bind SQL Judge (50 Exercises) events */
+    /* Bind SQL Judge (80 Exercises) events */
     if (state.sqlTab === "practice" && practice) {
+      const nextJudgeList = root.querySelector(".judge-list");
+      if (nextJudgeList) {
+        nextJudgeList.scrollTop = savedJudgeScroll;
+        if (options.ensureActiveVisible) {
+          const activeItem = nextJudgeList.querySelector(".judge-item.active");
+          if (activeItem) activeItem.scrollIntoView({ block: "nearest" });
+        }
+      }
+
       const exList = practice.exercises;
       const currentEx = exList[state.judgeIndex] || exList[0];
 
-      const selectExercise = (idx) => {
+      const selectExercise = (idx, ensureVisible = false) => {
         state.judgeIndex = idx;
         state.judgeShowHint = false;
         state.judgeShowSolution = false;
         state.judgeLastRun = null;
-        renderSqlLab();
+        renderSqlLab({ ensureActiveVisible: ensureVisible });
       };
 
       root.querySelectorAll("[data-judge-filter]").forEach((btn) => {
         btn.addEventListener("click", () => {
           state.judgeLevelFilter = btn.dataset.judgeFilter;
-          renderSqlLab();
+          const nextFiltered =
+            state.judgeLevelFilter === "Tất cả"
+              ? exList
+              : state.judgeLevelFilter === "Tạo bảng (DDL)"
+              ? exList.filter((e) => e.type === "ddl")
+              : exList.filter((e) => e.level === state.judgeLevelFilter);
+          if (nextFiltered.length && !nextFiltered.some((e) => e.id === exList[state.judgeIndex]?.id)) {
+            state.judgeIndex = exList.findIndex((x) => x.id === nextFiltered[0].id);
+            state.judgeShowHint = false;
+            state.judgeShowSolution = false;
+            state.judgeLastRun = null;
+          }
+          renderSqlLab({ resetListScroll: true });
         });
       });
 
       root.querySelectorAll("[data-judge-select]").forEach((btn) => {
-        btn.addEventListener("click", () => selectExercise(Number(btn.dataset.judgeSelect)));
+        btn.addEventListener("click", () => selectExercise(Number(btn.dataset.judgeSelect), false));
       });
 
       document.getElementById("judge-prev").addEventListener("click", () => {
-        if (state.judgeIndex > 0) selectExercise(state.judgeIndex - 1);
+        if (state.judgeIndex > 0) selectExercise(state.judgeIndex - 1, true);
       });
       document.getElementById("judge-next").addEventListener("click", () => {
-        if (state.judgeIndex < exList.length - 1) selectExercise(state.judgeIndex + 1);
+        if (state.judgeIndex < exList.length - 1) selectExercise(state.judgeIndex + 1, true);
       });
       document.getElementById("judge-toggle-hint").addEventListener("click", () => {
         state.judgeShowHint = !state.judgeShowHint;
