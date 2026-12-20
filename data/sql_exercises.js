@@ -1497,6 +1497,703 @@ CREATE TABLE CHUYENBAY (
           { pattern: "REFERENCES\\s+MONHOC\\s*\\(\\s*MaMH\\s*\\)", label: "FK REFERENCES MONHOC(MaMH)" }
         ]
       }
+    },
+
+    /* ===================== 81–85: INSERT (5 CÂU) ===================== */
+    {
+      id: "sql_81",
+      number: 81,
+      level: "Dễ",
+      topic: "INSERT",
+      title: "Thêm 1 khoa mới vào bảng KHOA",
+      prompt: "Viết lệnh INSERT thêm khoa mới có MaKhoa = 'ATTT', TenKhoa = 'An toàn thông tin', NamThanhLap = 2018 vào bảng KHOA.",
+      hint: "Dùng INSERT INTO KHOA (MaKhoa, TenKhoa, NamThanhLap) VALUES ('ATTT', 'An toàn thông tin', 2018);",
+      solution: "INSERT INTO KHOA (MaKhoa, TenKhoa, NamThanhLap) VALUES ('ATTT', 'An toàn thông tin', 2018);",
+      type: "dml",
+      checkQuery: "SELECT MaKhoa, TenKhoa, NamThanhLap FROM KHOA ORDER BY MaKhoa ASC;",
+      orderMatters: true
+    },
+    {
+      id: "sql_82",
+      number: 82,
+      level: "Dễ",
+      topic: "INSERT",
+      title: "Thêm 1 môn học mới vào bảng MONHOC",
+      prompt: "Thêm môn học mới có MaMH = 'WEB', TenMH = 'Lập trình Web', SoTinChi = 3 vào bảng MONHOC.",
+      hint: "Dùng INSERT INTO MONHOC (MaMH, TenMH, SoTinChi) VALUES ('WEB', 'Lập trình Web', 3);",
+      solution: "INSERT INTO MONHOC (MaMH, TenMH, SoTinChi) VALUES ('WEB', 'Lập trình Web', 3);",
+      type: "dml",
+      checkQuery: "SELECT MaMH, TenMH, SoTinChi FROM MONHOC ORDER BY MaMH ASC;",
+      orderMatters: true
+    },
+    {
+      id: "sql_83",
+      number: 83,
+      level: "Trung bình",
+      topic: "INSERT",
+      title: "Thêm sinh viên mới có học bổng NULL",
+      prompt: "Thêm sinh viên mới vào bảng SINHVIEN: MaSV = 'SV09', HoTen = 'Bùi Minh Quân', NamSinh = 2005, GioiTinh = 'Nam', MaKhoa = 'CNTT', HocBong = NULL.",
+      hint: "Truyền giá trị NULL (không đặt trong dấu nháy) cho cột HocBong.",
+      solution: "INSERT INTO SINHVIEN (MaSV, HoTen, NamSinh, GioiTinh, MaKhoa, HocBong) VALUES ('SV09', 'Bùi Minh Quân', 2005, 'Nam', 'CNTT', NULL);",
+      type: "dml",
+      checkQuery: "SELECT MaSV, HoTen, NamSinh, GioiTinh, MaKhoa, HocBong FROM SINHVIEN WHERE MaSV = 'SV09';",
+      orderMatters: false
+    },
+    {
+      id: "sql_84",
+      number: 84,
+      level: "Trung bình",
+      topic: "INSERT",
+      title: "Thêm nhiều dòng cùng lúc vào bảng KHOA",
+      prompt: "Thêm đồng thời 2 khoa mới vào bảng KHOA: ('DTVT', 'Điện tử viễn thông', 1998) và ('TMDT', 'Thương mại điện tử', 2016).",
+      hint: "Liệt kê 2 bộ giá trị cách nhau bởi dấu phẩy sau VALUES: VALUES (...), (...);",
+      solution: `INSERT INTO KHOA (MaKhoa, TenKhoa, NamThanhLap)
+VALUES
+  ('DTVT', 'Điện tử viễn thông', 1998),
+  ('TMDT', 'Thương mại điện tử', 2016);`,
+      type: "dml",
+      checkQuery: "SELECT MaKhoa, TenKhoa, NamThanhLap FROM KHOA ORDER BY MaKhoa ASC;",
+      orderMatters: true
+    },
+    {
+      id: "sql_85",
+      number: 85,
+      level: "Khó",
+      topic: "INSERT",
+      title: "INSERT INTO ... SELECT thêm điểm hàng loạt",
+      prompt: "Dùng INSERT INTO ... SELECT để thêm kết quả thi môn 'AI' với Diem = 8.0 vào bảng KETQUA cho TẤT CẢ sinh viên thuộc khoa 'CNTT'.",
+      hint: "Dùng INSERT INTO KETQUA (MaSV, MaMH, Diem) SELECT MaSV, 'AI', 8.0 FROM SINHVIEN WHERE MaKhoa = 'CNTT';",
+      solution: `INSERT INTO KETQUA (MaSV, MaMH, Diem)
+SELECT MaSV, 'AI', 8.0
+FROM SINHVIEN
+WHERE MaKhoa = 'CNTT';`,
+      type: "dml",
+      checkQuery: "SELECT MaSV, MaMH, Diem FROM KETQUA WHERE MaMH = 'AI' ORDER BY MaSV ASC;",
+      orderMatters: true
+    },
+
+    /* ===================== 86–90: DELETE (5 CÂU) ===================== */
+    {
+      id: "sql_86",
+      number: 86,
+      level: "Dễ",
+      topic: "DELETE",
+      title: "Xóa 1 khoa theo mã khóa chính",
+      prompt: "Xóa khoa có MaKhoa = 'KHMT' khỏi bảng KHOA.",
+      hint: "Dùng DELETE FROM KHOA WHERE MaKhoa = 'KHMT';",
+      solution: "DELETE FROM KHOA WHERE MaKhoa = 'KHMT';",
+      type: "dml",
+      checkQuery: "SELECT MaKhoa, TenKhoa FROM KHOA ORDER BY MaKhoa ASC;",
+      orderMatters: true
+    },
+    {
+      id: "sql_87",
+      number: 87,
+      level: "Dễ",
+      topic: "DELETE",
+      title: "Xóa sinh viên chưa có thông tin học bổng (NULL)",
+      prompt: "Xóa tất cả sinh viên có cột HocBong là NULL khỏi bảng SINHVIEN.",
+      hint: "Dùng DELETE FROM SINHVIEN WHERE HocBong IS NULL;",
+      solution: "DELETE FROM SINHVIEN WHERE HocBong IS NULL;",
+      type: "dml",
+      checkQuery: "SELECT MaSV, HoTen FROM SINHVIEN ORDER BY MaSV ASC;",
+      orderMatters: true
+    },
+    {
+      id: "sql_88",
+      number: 88,
+      level: "Trung bình",
+      topic: "DELETE",
+      title: "Xóa kết quả thi theo nhiều điều kiện AND",
+      prompt: "Xóa các dòng trong bảng KETQUA của sinh viên 'SV05' có Diem < 6.0.",
+      hint: "Kết hợp 2 điều kiện trong WHERE bằng AND: MaSV = 'SV05' AND Diem < 6.0.",
+      solution: "DELETE FROM KETQUA WHERE MaSV = 'SV05' AND Diem < 6.0;",
+      type: "dml",
+      checkQuery: "SELECT MaSV, MaMH, Diem FROM KETQUA WHERE MaSV = 'SV05' ORDER BY MaMH ASC;",
+      orderMatters: true
+    },
+    {
+      id: "sql_89",
+      number: 89,
+      level: "Khó",
+      topic: "DELETE",
+      title: "Xóa kết quả thi của sinh viên khoa HTTT (Subquery)",
+      prompt: "Xóa toàn bộ bản ghi trong bảng KETQUA thuộc về các sinh viên khoa 'HTTT' (dùng truy vấn con IN).",
+      hint: "Dùng DELETE FROM KETQUA WHERE MaSV IN (SELECT MaSV FROM SINHVIEN WHERE MaKhoa = 'HTTT');",
+      solution: `DELETE FROM KETQUA
+WHERE MaSV IN (SELECT MaSV FROM SINHVIEN WHERE MaKhoa = 'HTTT');`,
+      type: "dml",
+      checkQuery: "SELECT MaSV, MaMH, Diem FROM KETQUA ORDER BY MaSV ASC, MaMH ASC;",
+      orderMatters: true
+    },
+    {
+      id: "sql_90",
+      number: 90,
+      level: "Khó",
+      topic: "DELETE",
+      title: "Xóa các môn học chưa có sinh viên nào thi",
+      prompt: "Xóa khỏi bảng MONHOC tất cả các môn học chưa từng xuất hiện trong bảng KETQUA.",
+      hint: "Dùng DELETE FROM MONHOC WHERE MaMH NOT IN (SELECT MaMH FROM KETQUA);",
+      solution: `DELETE FROM MONHOC
+WHERE MaMH NOT IN (SELECT MaMH FROM KETQUA);`,
+      type: "dml",
+      checkQuery: "SELECT MaMH, TenMH FROM MONHOC ORDER BY MaMH ASC;",
+      orderMatters: true
+    },
+
+    /* ===================== 91–95: ALTER (5 CÂU) ===================== */
+    {
+      id: "sql_91",
+      number: 91,
+      level: "Dễ",
+      topic: "ALTER",
+      title: "Thêm cột DienThoai vào bảng KHOA",
+      prompt: "Dùng ALTER TABLE để thêm cột DienThoai (VARCHAR(15)) vào bảng KHOA.",
+      hint: "Dùng ALTER TABLE KHOA ADD COLUMN DienThoai VARCHAR(15);",
+      solution: "ALTER TABLE KHOA ADD COLUMN DienThoai VARCHAR(15);",
+      type: "ddl",
+      ddlSpec: {
+        tables: [{ name: "KHOA", columns: ["MaKhoa", "TenKhoa", "DienThoai"] }],
+        requiredKeywords: [{ pattern: "ALTER\\s+TABLE\\s+KHOA", label: "lệnh ALTER TABLE KHOA" }]
+      }
+    },
+    {
+      id: "sql_92",
+      number: 92,
+      level: "Dễ",
+      topic: "ALTER",
+      title: "Thêm cột DiaChi vào bảng SINHVIEN",
+      prompt: "Dùng ALTER TABLE thêm cột DiaChi (VARCHAR(200)) vào bảng SINHVIEN.",
+      hint: "Dùng ALTER TABLE SINHVIEN ADD COLUMN DiaChi VARCHAR(200);",
+      solution: "ALTER TABLE SINHVIEN ADD COLUMN DiaChi VARCHAR(200);",
+      type: "ddl",
+      ddlSpec: {
+        tables: [{ name: "SINHVIEN", columns: ["MaSV", "HoTen", "DiaChi"] }],
+        requiredKeywords: [{ pattern: "ALTER\\s+TABLE\\s+SINHVIEN", label: "lệnh ALTER TABLE SINHVIEN" }]
+      }
+    },
+    {
+      id: "sql_93",
+      number: 93,
+      level: "Trung bình",
+      topic: "ALTER",
+      title: "Thêm cột GhiChu vào bảng KETQUA",
+      prompt: "Dùng ALTER TABLE thêm cột GhiChu (VARCHAR(100)) vào bảng KETQUA.",
+      hint: "Dùng ALTER TABLE KETQUA ADD COLUMN GhiChu VARCHAR(100);",
+      solution: "ALTER TABLE KETQUA ADD COLUMN GhiChu VARCHAR(100);",
+      type: "ddl",
+      ddlSpec: {
+        tables: [{ name: "KETQUA", columns: ["MaSV", "MaMH", "Diem", "GhiChu"] }],
+        requiredKeywords: [{ pattern: "ALTER\\s+TABLE\\s+KETQUA", label: "lệnh ALTER TABLE KETQUA" }]
+      }
+    },
+    {
+      id: "sql_94",
+      number: 94,
+      level: "Trung bình",
+      topic: "ALTER",
+      title: "Xóa cột HocBong khỏi bảng SINHVIEN",
+      prompt: "Dùng ALTER TABLE để xóa cột HocBong khỏi bảng SINHVIEN.",
+      hint: "Dùng ALTER TABLE SINHVIEN DROP COLUMN HocBong;",
+      solution: "ALTER TABLE SINHVIEN DROP COLUMN HocBong;",
+      type: "ddl",
+      ddlSpec: {
+        tables: [{ name: "SINHVIEN", columns: ["MaSV", "HoTen", "MaKhoa"] }],
+        forbiddenColumns: [{ table: "SINHVIEN", column: "HocBong" }],
+        requiredKeywords: [{ pattern: "ALTER\\s+TABLE\\s+SINHVIEN\\s+DROP\\s+COLUMN\\s+HocBong", label: "ALTER TABLE SINHVIEN DROP COLUMN HocBong" }]
+      }
+    },
+    {
+      id: "sql_95",
+      number: 95,
+      level: "Khó",
+      topic: "ALTER",
+      title: "Thêm 2 cột liên tiếp và đổi tên bảng",
+      prompt: "Thêm 2 cột Email (VARCHAR(100)) và SDT (VARCHAR(15)) vào bảng SINHVIEN bằng 2 lệnh ALTER TABLE liên tiếp.",
+      hint: "Viết 2 lệnh ALTER TABLE SINHVIEN ADD COLUMN ... cách nhau bằng dấu chấm phẩy.",
+      solution: `ALTER TABLE SINHVIEN ADD COLUMN Email VARCHAR(100);
+ALTER TABLE SINHVIEN ADD COLUMN SDT VARCHAR(15);`,
+      type: "ddl",
+      ddlSpec: {
+        tables: [{ name: "SINHVIEN", columns: ["MaSV", "HoTen", "Email", "SDT"] }],
+        requiredKeywords: [
+          { pattern: "ALTER\\s+TABLE\\s+SINHVIEN.*Email", label: "thêm cột Email" },
+          { pattern: "ALTER\\s+TABLE\\s+SINHVIEN.*SDT", label: "thêm cột SDT" }
+        ]
+      }
+    },
+
+    /* ===================== 96–100: DROP (5 CÂU) ===================== */
+    {
+      id: "sql_96",
+      number: 96,
+      level: "Dễ",
+      topic: "DROP",
+      title: "Xóa bảng MONHOC khỏi CSDL",
+      prompt: "Viết lệnh DROP TABLE để xóa hoàn toàn bảng MONHOC khỏi cơ sở dữ liệu.",
+      hint: "Dùng DROP TABLE MONHOC;",
+      solution: "DROP TABLE MONHOC;",
+      type: "ddl",
+      ddlSpec: {
+        droppedTables: ["MONHOC"],
+        requiredKeywords: [{ pattern: "DROP\\s+TABLE\\s+.*MONHOC", label: "DROP TABLE MONHOC" }]
+      }
+    },
+    {
+      id: "sql_97",
+      number: 97,
+      level: "Dễ",
+      topic: "DROP",
+      title: "Xóa bảng an toàn với IF EXISTS",
+      prompt: "Viết lệnh xóa bảng TAM_THOI một cách an toàn sao cho không báo lỗi nếu bảng chưa tồn tại (dùng DROP TABLE IF EXISTS).",
+      hint: "Dùng DROP TABLE IF EXISTS TAM_THOI;",
+      solution: "DROP TABLE IF EXISTS TAM_THOI;",
+      type: "ddl",
+      ddlSpec: {
+        droppedTables: ["TAM_THOI"],
+        requiredKeywords: [{ pattern: "DROP\\s+TABLE\\s+IF\\s+EXISTS\\s+TAM_THOI", label: "DROP TABLE IF EXISTS TAM_THOI" }]
+      }
+    },
+    {
+      id: "sql_98",
+      number: 98,
+      level: "Trung bình",
+      topic: "DROP",
+      title: "Xóa đồng thời 2 bảng KETQUA và MONHOC",
+      prompt: "Viết 2 lệnh DROP TABLE liên tiếp để xóa bảng con KETQUA trước, sau đó xóa bảng MONHOC.",
+      hint: "DROP TABLE KETQUA; DROP TABLE MONHOC;",
+      solution: `DROP TABLE KETQUA;
+DROP TABLE MONHOC;`,
+      type: "ddl",
+      ddlSpec: {
+        droppedTables: ["KETQUA", "MONHOC"],
+        requiredKeywords: [
+          { pattern: "DROP\\s+TABLE\\s+.*KETQUA", label: "DROP TABLE KETQUA" },
+          { pattern: "DROP\\s+TABLE\\s+.*MONHOC", label: "DROP TABLE MONHOC" }
+        ]
+      }
+    },
+    {
+      id: "sql_99",
+      number: 99,
+      level: "Trung bình",
+      topic: "DROP",
+      title: "Tạo bảng tạm rồi xóa ngay bằng DROP TABLE",
+      prompt: "Tạo bảng NHAP(Id INT, NoiDung VARCHAR(50)) rồi xóa ngay bảng NHAP đó bằng lệnh DROP TABLE.",
+      hint: "Viết CREATE TABLE NHAP (...); sau đó DROP TABLE NHAP;",
+      solution: `CREATE TABLE NHAP (Id INT, NoiDung VARCHAR(50));
+DROP TABLE NHAP;`,
+      type: "ddl",
+      ddlSpec: {
+        droppedTables: ["NHAP"],
+        requiredKeywords: [
+          { pattern: "CREATE\\s+TABLE\\s+NHAP", label: "CREATE TABLE NHAP" },
+          { pattern: "DROP\\s+TABLE\\s+.*NHAP", label: "DROP TABLE NHAP" }
+        ]
+      }
+    },
+    {
+      id: "sql_100",
+      number: 100,
+      level: "Khó",
+      topic: "DROP",
+      title: "Xóa toàn bộ 4 bảng đúng thứ tự con trước cha",
+      prompt: "Xóa lần lượt cả 4 bảng trong CSDL theo đúng thứ tự ràng buộc khóa ngoại (bảng con trước, bảng cha sau): KETQUA → SINHVIEN → MONHOC → KHOA.",
+      hint: "Viết 4 lệnh DROP TABLE theo thứ tự KETQUA, SINHVIEN, MONHOC, KHOA.",
+      solution: `DROP TABLE KETQUA;
+DROP TABLE SINHVIEN;
+DROP TABLE MONHOC;
+DROP TABLE KHOA;`,
+      type: "ddl",
+      ddlSpec: {
+        droppedTables: ["KETQUA", "SINHVIEN", "MONHOC", "KHOA"],
+        requiredKeywords: [
+          { pattern: "DROP\\s+TABLE\\s+.*KETQUA[\\s\\S]*DROP\\s+TABLE\\s+.*SINHVIEN[\\s\\S]*DROP\\s+TABLE\\s+.*KHOA", label: "xóa KETQUA → SINHVIEN → KHOA theo đúng thứ tự con trước cha" }
+        ]
+      }
+    },
+
+    /* ===================== 101–105: COMMIT (5 CÂU — TCL) ===================== */
+    {
+      id: "sql_101",
+      number: 101,
+      level: "Dễ",
+      topic: "COMMIT",
+      title: "Giao dịch thêm khoa mới và xác nhận COMMIT",
+      prompt: "Mở giao dịch (BEGIN TRANSACTION), thêm khoa ('ATTT', 'An toàn thông tin', 2018) vào bảng KHOA, rồi xác nhận lưu vĩnh viễn bằng COMMIT.",
+      hint: "BEGIN TRANSACTION; INSERT INTO KHOA VALUES ('ATTT', 'An toàn thông tin', 2018); COMMIT;",
+      solution: `BEGIN TRANSACTION;
+INSERT INTO KHOA (MaKhoa, TenKhoa, NamThanhLap)
+VALUES ('ATTT', 'An toàn thông tin', 2018);
+COMMIT;`,
+      type: "tcl",
+      tclMode: "commit",
+      checkQuery: "SELECT MaKhoa, TenKhoa, NamThanhLap FROM KHOA WHERE MaKhoa = 'ATTT';",
+      requiredKeywords: [
+        { pattern: "\\b(BEGIN(\\s+TRANSACTION)?|START\\s+TRANSACTION)\\b", label: "mở giao dịch BEGIN TRANSACTION / START TRANSACTION" },
+        { pattern: "\\bCOMMIT\\b", label: "lệnh xác nhận COMMIT" }
+      ]
+    },
+    {
+      id: "sql_102",
+      number: 102,
+      level: "Dễ",
+      topic: "COMMIT",
+      title: "Giao dịch cộng học bổng cho SV02 và COMMIT",
+      prompt: "Mở giao dịch, cập nhật HocBong = HocBong + 500000 cho sinh viên 'SV02' trong bảng SINHVIEN, sau đó COMMIT.",
+      hint: "Bọc lệnh UPDATE SINHVIEN SET HocBong = HocBong + 500000 WHERE MaSV = 'SV02'; trong BEGIN TRANSACTION ... COMMIT;",
+      solution: `BEGIN TRANSACTION;
+UPDATE SINHVIEN
+SET HocBong = HocBong + 500000
+WHERE MaSV = 'SV02';
+COMMIT;`,
+      type: "tcl",
+      tclMode: "commit",
+      checkQuery: "SELECT MaSV, HocBong FROM SINHVIEN WHERE MaSV = 'SV02';",
+      requiredKeywords: [
+        { pattern: "\\b(BEGIN(\\s+TRANSACTION)?|START\\s+TRANSACTION)\\b", label: "BEGIN TRANSACTION" },
+        { pattern: "\\bCOMMIT\\b", label: "COMMIT" }
+      ]
+    },
+    {
+      id: "sql_103",
+      number: 103,
+      level: "Trung bình",
+      topic: "COMMIT",
+      title: "Giao dịch phúc khảo điểm CSDL của SV05 và COMMIT",
+      prompt: "Mở giao dịch, cập nhật Diem = 6.0 cho sinh viên 'SV05' ở môn 'CSDL' trong bảng KETQUA, rồi COMMIT.",
+      hint: "Dùng BEGIN TRANSACTION; UPDATE KETQUA SET Diem = 6.0 WHERE MaSV = 'SV05' AND MaMH = 'CSDL'; COMMIT;",
+      solution: `BEGIN TRANSACTION;
+UPDATE KETQUA
+SET Diem = 6.0
+WHERE MaSV = 'SV05' AND MaMH = 'CSDL';
+COMMIT;`,
+      type: "tcl",
+      tclMode: "commit",
+      checkQuery: "SELECT MaSV, MaMH, Diem FROM KETQUA WHERE MaSV = 'SV05' AND MaMH = 'CSDL';",
+      requiredKeywords: [
+        { pattern: "\\b(BEGIN(\\s+TRANSACTION)?|START\\s+TRANSACTION)\\b", label: "BEGIN TRANSACTION" },
+        { pattern: "\\bCOMMIT\\b", label: "COMMIT" }
+      ]
+    },
+    {
+      id: "sql_104",
+      number: 104,
+      level: "Trung bình",
+      topic: "COMMIT",
+      title: "Giao dịch đa bước: thêm môn học & thêm điểm rồi COMMIT",
+      prompt: "Trong 1 giao dịch (BEGIN TRANSACTION ... COMMIT): thêm môn ('PYTHON', 'Lập trình Python', 3) vào MONHOC và thêm điểm ('SV01', 'PYTHON', 9.0) vào KETQUA.",
+      hint: "Viết 2 lệnh INSERT liên tiếp bên trong cặp BEGIN TRANSACTION ... COMMIT;",
+      solution: `BEGIN TRANSACTION;
+INSERT INTO MONHOC (MaMH, TenMH, SoTinChi) VALUES ('PYTHON', 'Lập trình Python', 3);
+INSERT INTO KETQUA (MaSV, MaMH, Diem) VALUES ('SV01', 'PYTHON', 9.0);
+COMMIT;`,
+      type: "tcl",
+      tclMode: "commit",
+      checkQuery: "SELECT MaSV, MaMH, Diem FROM KETQUA WHERE MaMH = 'PYTHON';",
+      requiredKeywords: [
+        { pattern: "\\b(BEGIN(\\s+TRANSACTION)?|START\\s+TRANSACTION)\\b", label: "BEGIN TRANSACTION" },
+        { pattern: "\\bCOMMIT\\b", label: "COMMIT" }
+      ]
+    },
+    {
+      id: "sql_105",
+      number: 105,
+      level: "Khó",
+      topic: "COMMIT",
+      title: "Giao dịch chuyển khoa & cấp học bổng cho SV04",
+      prompt: "Mở giao dịch, chuyển MaKhoa của 'SV04' sang 'CNTT' và cập nhật HocBong = 1000000 cho 'SV04', sau đó COMMIT.",
+      hint: "UPDATE SINHVIEN SET MaKhoa = 'CNTT', HocBong = 1000000 WHERE MaSV = 'SV04'; bên trong BEGIN TRANSACTION ... COMMIT;",
+      solution: `BEGIN TRANSACTION;
+UPDATE SINHVIEN
+SET MaKhoa = 'CNTT', HocBong = 1000000
+WHERE MaSV = 'SV04';
+COMMIT;`,
+      type: "tcl",
+      tclMode: "commit",
+      checkQuery: "SELECT MaSV, MaKhoa, HocBong FROM SINHVIEN WHERE MaSV = 'SV04';",
+      requiredKeywords: [
+        { pattern: "\\b(BEGIN(\\s+TRANSACTION)?|START\\s+TRANSACTION)\\b", label: "BEGIN TRANSACTION" },
+        { pattern: "\\bCOMMIT\\b", label: "COMMIT" }
+      ]
+    },
+
+    /* ===================== 106–110: ROLLBACK (5 CÂU — TCL) ===================== */
+    {
+      id: "sql_106",
+      number: 106,
+      level: "Dễ",
+      topic: "ROLLBACK",
+      title: "Hủy thao tác xóa nhầm toàn bộ bảng KETQUA",
+      prompt: "Mở giao dịch (BEGIN TRANSACTION), thử chạy lệnh DELETE FROM KETQUA; rồi lập tức khôi phục lại toàn bộ dữ liệu bằng ROLLBACK.",
+      hint: "BEGIN TRANSACTION; DELETE FROM KETQUA; ROLLBACK;",
+      solution: `BEGIN TRANSACTION;
+DELETE FROM KETQUA;
+ROLLBACK;`,
+      type: "tcl",
+      tclMode: "rollback",
+      requiredKeywords: [
+        { pattern: "\\b(BEGIN(\\s+TRANSACTION)?|START\\s+TRANSACTION)\\b", label: "BEGIN TRANSACTION" },
+        { pattern: "DELETE\\s+FROM\\s+KETQUA", label: "lệnh DELETE FROM KETQUA" },
+        { pattern: "\\bROLLBACK\\b", label: "lệnh hoàn tác ROLLBACK" }
+      ]
+    },
+    {
+      id: "sql_107",
+      number: 107,
+      level: "Dễ",
+      topic: "ROLLBACK",
+      title: "Hủy thao tác sửa nhầm học bổng toàn bảng SINHVIEN",
+      prompt: "Mở giao dịch, chạy lệnh UPDATE SINHVIEN SET HocBong = 0; (quên WHERE) rồi lập tức hủy bỏ thay đổi bằng ROLLBACK.",
+      hint: "BEGIN TRANSACTION; UPDATE SINHVIEN SET HocBong = 0; ROLLBACK;",
+      solution: `BEGIN TRANSACTION;
+UPDATE SINHVIEN SET HocBong = 0;
+ROLLBACK;`,
+      type: "tcl",
+      tclMode: "rollback",
+      requiredKeywords: [
+        { pattern: "\\b(BEGIN(\\s+TRANSACTION)?|START\\s+TRANSACTION)\\b", label: "BEGIN TRANSACTION" },
+        { pattern: "UPDATE\\s+SINHVIEN\\s+SET\\s+HocBong\\s*=\\s*0", label: "UPDATE SINHVIEN SET HocBong = 0" },
+        { pattern: "\\bROLLBACK\\b", label: "ROLLBACK" }
+      ]
+    },
+    {
+      id: "sql_108",
+      number: 108,
+      level: "Trung bình",
+      topic: "ROLLBACK",
+      title: "Hủy giao dịch thêm sinh viên nhập sai thông tin",
+      prompt: "Mở giao dịch, chèn sinh viên ('SV99', 'Test Loi', 2004, 'Nam', 'CNTT', 0) vào SINHVIEN rồi hủy bỏ giao dịch bằng ROLLBACK.",
+      hint: "BEGIN TRANSACTION; INSERT INTO SINHVIEN VALUES (...); ROLLBACK;",
+      solution: `BEGIN TRANSACTION;
+INSERT INTO SINHVIEN (MaSV, HoTen, NamSinh, GioiTinh, MaKhoa, HocBong)
+VALUES ('SV99', 'Test Loi', 2004, 'Nam', 'CNTT', 0);
+ROLLBACK;`,
+      type: "tcl",
+      tclMode: "rollback",
+      requiredKeywords: [
+        { pattern: "\\b(BEGIN(\\s+TRANSACTION)?|START\\s+TRANSACTION)\\b", label: "BEGIN TRANSACTION" },
+        { pattern: "INSERT\\s+INTO\\s+SINHVIEN", label: "INSERT INTO SINHVIEN" },
+        { pattern: "\\bROLLBACK\\b", label: "ROLLBACK" }
+      ]
+    },
+    {
+      id: "sql_109",
+      number: 109,
+      level: "Trung bình",
+      topic: "ROLLBACK",
+      title: "Thử nghiệm cập nhật điểm rồi ROLLBACK giữ nguyên gốc",
+      prompt: "Mở giao dịch, chạy UPDATE KETQUA SET Diem = 10 WHERE MaMH = 'CSDL'; rồi hoàn tác bằng ROLLBACK để bảng KETQUA giữ nguyên như ban đầu.",
+      hint: "BEGIN TRANSACTION; UPDATE KETQUA SET Diem = 10 WHERE MaMH = 'CSDL'; ROLLBACK;",
+      solution: `BEGIN TRANSACTION;
+UPDATE KETQUA SET Diem = 10 WHERE MaMH = 'CSDL';
+ROLLBACK;`,
+      type: "tcl",
+      tclMode: "rollback",
+      requiredKeywords: [
+        { pattern: "\\b(BEGIN(\\s+TRANSACTION)?|START\\s+TRANSACTION)\\b", label: "BEGIN TRANSACTION" },
+        { pattern: "UPDATE\\s+KETQUA\\s+SET\\s+Diem\\s*=\\s*10", label: "UPDATE KETQUA SET Diem = 10" },
+        { pattern: "\\bROLLBACK\\b", label: "ROLLBACK" }
+      ]
+    },
+    {
+      id: "sql_110",
+      number: 110,
+      level: "Khó",
+      topic: "ROLLBACK",
+      title: "Hoàn tác một phần giao dịch với SAVEPOINT & ROLLBACK TO",
+      prompt: "Mở giao dịch: thêm khoa ('ATTT', 'An toàn thông tin', 2018) vào KHOA, tạo điểm lưu SAVEPOINT sp1;, thêm nhầm khoa ('LOI', 'Khoa lỗi', 2020), sau đó hoàn tác về sp1 bằng ROLLBACK TO sp1; và kết thúc bằng COMMIT;",
+      hint: "BEGIN TRANSACTION; INSERT ...; SAVEPOINT sp1; INSERT ...; ROLLBACK TO sp1; COMMIT;",
+      solution: `BEGIN TRANSACTION;
+INSERT INTO KHOA (MaKhoa, TenKhoa, NamThanhLap) VALUES ('ATTT', 'An toàn thông tin', 2018);
+SAVEPOINT sp1;
+INSERT INTO KHOA (MaKhoa, TenKhoa, NamThanhLap) VALUES ('LOI', 'Khoa lỗi', 2020);
+ROLLBACK TO sp1;
+COMMIT;`,
+      type: "tcl",
+      tclMode: "savepoint",
+      requiredKeywords: [
+        { pattern: "\\b(BEGIN(\\s+TRANSACTION)?|START\\s+TRANSACTION)\\b", label: "BEGIN TRANSACTION" },
+        { pattern: "\\bSAVEPOINT\\s+sp1\\b", label: "SAVEPOINT sp1" },
+        { pattern: "\\bROLLBACK\\s+TO\\s+(SAVEPOINT\\s+)?sp1\\b", label: "ROLLBACK TO sp1" },
+        { pattern: "\\bCOMMIT\\b", label: "COMMIT" }
+      ]
+    },
+
+    /* ===================== 111–115: GRANT (5 CÂU — DCL) ===================== */
+    {
+      id: "sql_111",
+      number: 111,
+      level: "Dễ",
+      topic: "GRANT",
+      title: "Cấp quyền xem (SELECT) bảng SINHVIEN",
+      prompt: "Viết lệnh DCL cấp quyền SELECT trên bảng SINHVIEN cho người dùng sv_user.",
+      hint: "Cú pháp chuẩn: GRANT SELECT ON SINHVIEN TO sv_user;",
+      solution: "GRANT SELECT ON SINHVIEN TO sv_user;",
+      type: "dcl",
+      dclSpec: {
+        action: "GRANT",
+        privileges: ["SELECT"],
+        table: "SINHVIEN",
+        user: "sv_user"
+      }
+    },
+    {
+      id: "sql_112",
+      number: 112,
+      level: "Dễ",
+      topic: "GRANT",
+      title: "Cấp quyền SELECT và INSERT trên bảng KETQUA",
+      prompt: "Cấp đồng thời quyền SELECT và INSERT trên bảng KETQUA cho người dùng giangvien.",
+      hint: "GRANT SELECT, INSERT ON KETQUA TO giangvien;",
+      solution: "GRANT SELECT, INSERT ON KETQUA TO giangvien;",
+      type: "dcl",
+      dclSpec: {
+        action: "GRANT",
+        privileges: ["SELECT", "INSERT"],
+        table: "KETQUA",
+        user: "giangvien"
+      }
+    },
+    {
+      id: "sql_113",
+      number: 113,
+      level: "Trung bình",
+      topic: "GRANT",
+      title: "Cấp quyền SELECT, UPDATE, DELETE trên bảng MONHOC",
+      prompt: "Cấp các quyền SELECT, UPDATE, DELETE trên bảng MONHOC cho người dùng daotao.",
+      hint: "GRANT SELECT, UPDATE, DELETE ON MONHOC TO daotao;",
+      solution: "GRANT SELECT, UPDATE, DELETE ON MONHOC TO daotao;",
+      type: "dcl",
+      dclSpec: {
+        action: "GRANT",
+        privileges: ["SELECT", "UPDATE", "DELETE"],
+        table: "MONHOC",
+        user: "daotao"
+      }
+    },
+    {
+      id: "sql_114",
+      number: 114,
+      level: "Trung bình",
+      topic: "GRANT",
+      title: "Cấp toàn quyền ALL PRIVILEGES trên bảng KHOA",
+      prompt: "Cấp toàn quyền (ALL PRIVILEGES) trên bảng KHOA cho người dùng admin_db.",
+      hint: "GRANT ALL PRIVILEGES ON KHOA TO admin_db;",
+      solution: "GRANT ALL PRIVILEGES ON KHOA TO admin_db;",
+      type: "dcl",
+      dclSpec: {
+        action: "GRANT",
+        privileges: ["ALL"],
+        table: "KHOA",
+        user: "admin_db"
+      }
+    },
+    {
+      id: "sql_115",
+      number: 115,
+      level: "Khó",
+      topic: "GRANT",
+      title: "Cấp quyền kèm WITH GRANT OPTION (cho phép cấp tiếp)",
+      prompt: "Cấp quyền SELECT trên bảng SINHVIEN cho người dùng truongkhoa kèm tùy chọn cho phép người này cấp tiếp quyền cho người khác (WITH GRANT OPTION).",
+      hint: "GRANT SELECT ON SINHVIEN TO truongkhoa WITH GRANT OPTION;",
+      solution: "GRANT SELECT ON SINHVIEN TO truongkhoa WITH GRANT OPTION;",
+      type: "dcl",
+      dclSpec: {
+        action: "GRANT",
+        privileges: ["SELECT"],
+        table: "SINHVIEN",
+        user: "truongkhoa",
+        withGrantOption: true
+      }
+    },
+
+    /* ===================== 116–120: REVOKE (5 CÂU — DCL) ===================== */
+    {
+      id: "sql_116",
+      number: 116,
+      level: "Dễ",
+      topic: "REVOKE",
+      title: "Thu hồi quyền DELETE trên bảng SINHVIEN",
+      prompt: "Viết lệnh DCL thu hồi quyền DELETE trên bảng SINHVIEN từ người dùng sv_user.",
+      hint: "Cú pháp chuẩn: REVOKE DELETE ON SINHVIEN FROM sv_user;",
+      solution: "REVOKE DELETE ON SINHVIEN FROM sv_user;",
+      type: "dcl",
+      dclSpec: {
+        action: "REVOKE",
+        privileges: ["DELETE"],
+        table: "SINHVIEN",
+        user: "sv_user"
+      }
+    },
+    {
+      id: "sql_117",
+      number: 117,
+      level: "Dễ",
+      topic: "REVOKE",
+      title: "Thu hồi quyền INSERT và UPDATE trên bảng KETQUA",
+      prompt: "Thu hồi đồng thời quyền INSERT và UPDATE trên bảng KETQUA từ người dùng trogiang.",
+      hint: "REVOKE INSERT, UPDATE ON KETQUA FROM trogiang;",
+      solution: "REVOKE INSERT, UPDATE ON KETQUA FROM trogiang;",
+      type: "dcl",
+      dclSpec: {
+        action: "REVOKE",
+        privileges: ["INSERT", "UPDATE"],
+        table: "KETQUA",
+        user: "trogiang"
+      }
+    },
+    {
+      id: "sql_118",
+      number: 118,
+      level: "Trung bình",
+      topic: "REVOKE",
+      title: "Thu hồi quyền SELECT trên bảng KHOA",
+      prompt: "Thu hồi quyền SELECT trên bảng KHOA từ người dùng khach.",
+      hint: "REVOKE SELECT ON KHOA FROM khach;",
+      solution: "REVOKE SELECT ON KHOA FROM khach;",
+      type: "dcl",
+      dclSpec: {
+        action: "REVOKE",
+        privileges: ["SELECT"],
+        table: "KHOA",
+        user: "khach"
+      }
+    },
+    {
+      id: "sql_119",
+      number: 119,
+      level: "Trung bình",
+      topic: "REVOKE",
+      title: "Thu hồi toàn bộ quyền ALL PRIVILEGES trên MONHOC",
+      prompt: "Thu hồi toàn bộ quyền (ALL PRIVILEGES) trên bảng MONHOC từ người dùng intern.",
+      hint: "REVOKE ALL PRIVILEGES ON MONHOC FROM intern;",
+      solution: "REVOKE ALL PRIVILEGES ON MONHOC FROM intern;",
+      type: "dcl",
+      dclSpec: {
+        action: "REVOKE",
+        privileges: ["ALL"],
+        table: "MONHOC",
+        user: "intern"
+      }
+    },
+    {
+      id: "sql_120",
+      number: 120,
+      level: "Khó",
+      topic: "REVOKE",
+      title: "Thu hồi quyền dây chuyền bằng CASCADE",
+      prompt: "Thu hồi quyền SELECT trên bảng SINHVIEN từ người dùng truongkhoa kèm tùy chọn thu hồi dây chuyền (CASCADE) mọi quyền mà truongkhoa đã cấp tiếp cho người khác.",
+      hint: "REVOKE SELECT ON SINHVIEN FROM truongkhoa CASCADE;",
+      solution: "REVOKE SELECT ON SINHVIEN FROM truongkhoa CASCADE;",
+      type: "dcl",
+      dclSpec: {
+        action: "REVOKE",
+        privileges: ["SELECT"],
+        table: "SINHVIEN",
+        user: "truongkhoa",
+        cascade: true
+      }
     }
   ]
 };

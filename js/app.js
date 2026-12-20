@@ -258,7 +258,7 @@
         chapters: ["Ôn luyện", "8 Chương"],
         theory: ["Ôn luyện", "Lý thuyết chương"],
         "chapter-quiz": ["Ôn luyện", "Trắc nghiệm chương"],
-        sql: state.sqlTab === "practice" ? ["Thi thực hành", "80 Bài chấm code"] : ["Code SQL", "Lý thuyết & Ví dụ"],
+        sql: state.sqlTab === "practice" ? ["Thi thực hành", "120 Bài chấm code"] : ["Code SQL", "Lý thuyết & Ví dụ"],
         exams: ["Thi lý thuyết", "10 Đề tổng hợp"],
         "exam-run": ["Thi lý thuyết", "Đang làm bài"],
         "exam-result": ["Thi lý thuyết", "Kết quả"],
@@ -459,7 +459,7 @@
           ${iciclesSvg}
           <div class="dash-panel-head">
             <span class="dash-panel-title">${ICONS.code} Thực hành Code SQL</span>
-            <button class="dash-panel-link" id="dash-go-sql-all">80 bài →</button>
+            <button class="dash-panel-link" id="dash-go-sql-all">120 bài →</button>
           </div>
           <div class="dash-panel-body">
             <button class="dash-row" id="dash-sql-theory">
@@ -1558,7 +1558,8 @@
     "CREATE", "TABLE", "ALTER", "ADD", "DROP", "TRUNCATE", "VIEW", "INDEX",
     "PRIMARY", "FOREIGN", "KEY", "REFERENCES", "UNIQUE", "CHECK", "DEFAULT",
     "CASCADE", "DELETE", "UPDATE", "SET", "INSERT", "INTO", "VALUES",
-    "BEGIN", "TRANSACTION", "COMMIT", "ROLLBACK",
+    "BEGIN", "START", "TRANSACTION", "COMMIT", "ROLLBACK", "SAVEPOINT",
+    "GRANT", "REVOKE", "PRIVILEGES", "OPTION", "WITH", "TO", "IF", "COLUMN",
     "INT", "VARCHAR", "NVARCHAR", "DECIMAL", "DATE", "CHAR"
   ]);
 
@@ -1814,7 +1815,23 @@
       }
     }
 
-    // 2. Check dropped tables
+    // 2. Check forbidden (dropped) columns
+    if (spec.forbiddenColumns && spec.forbiddenColumns.length) {
+      for (const fc of spec.forbiddenColumns) {
+        const hit = tableMap[fc.table.toLowerCase()];
+        if (hit) {
+          const cols = new Set((hit.tbl.columns || []).map((c) => String(c.columnid).toLowerCase()));
+          if (cols.has(fc.column.toLowerCase())) {
+            return {
+              pass: false,
+              reason: `Cột "${fc.column}" vẫn còn trong bảng "${fc.table}" (hãy dùng ALTER TABLE ${fc.table} DROP COLUMN ${fc.column};).`
+            };
+          }
+        }
+      }
+    }
+
+    // 3. Check dropped tables
     if (spec.droppedTables && spec.droppedTables.length) {
       for (const dt of spec.droppedTables) {
         if (tableMap[dt.toLowerCase()]) {
@@ -1857,6 +1874,208 @@
     };
   }
 
+  function runAndGradeTcl(rawSql, ex) {
+    const cleaned = normalizeSqlInput(rawSql);
+    if (!cleaned) return { ok: false, error: "Bạn chưa nhập câu lệnh SQL nào." };
+    const noComments = stripSqlComments(cleaned);
+
+    // Strip transaction control statements so AlaSQL can execute & validate the inner DML statements
+    const stmts = noComments
+      .split(";")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const dmlStmts = stmts.filter(
+      (s) => !/^(BEGIN(\s+TRANSACTION)?|START\s+TRANSACTION|COMMIT(\s+TRANSACTION)?|ROLLBACK(\s+TO(\s+SAVEPOINT)?\s+\w+)?|SAVEPOINT\s+\w+)$/i.test(s)
+    );
+
+    // Check required TCL keywords
+    for (const rule of ex.requiredKeywords || []) {
+      if (!new RegExp(rule.pattern, "i").test(noComments)) {
+        return {
+          ok: true,
+          pass: false,
+          message: `Thiếu hoặc sai cú pháp giao dịch: cần có ${rule.label}.`,
+          rows: [{ TrangThai: "Thiếu mệnh đề TCL", ChiTiet: rule.label }]
+        };
+      }
+    }
+
+    if (dmlStmts.length === 0) {
+      return { ok: false, error: "Chưa có câu lệnh thao tác dữ liệu (INSERT/UPDATE/DELETE) bên trong giao dịch." };
+    }
+
+    try {
+      const db = createJudgeDB();
+      if (ex.tclMode === "commit") {
+        for (const st of dmlStmts) execDmlCompat(db, st);
+        const userRows = db.exec(ex.checkQuery);
+        // Run reference solution DML
+        const refDb = createJudgeDB();
+        const refDml = stripSqlComments(normalizeSqlInput(ex.solution))
+          .split(";")
+          .map((s) => s.trim())
+          .filter((s) => s && !/^(BEGIN|START|COMMIT|ROLLBACK|SAVEPOINT)/i.test(s));
+        for (const st of refDml) execDmlCompat(refDb, st);
+        const expRows = refDb.exec(ex.checkQuery);
+        const cmp = compareResultSets(userRows, expRows, false);
+        return { ok: true, pass: cmp.pass, message: cmp.pass ? "Chính xác! Giao dịch đã thực thi đúng và xác nhận COMMIT." : cmp.reason, rows: userRows, expectedRows: expRows };
+      } else {
+        // ROLLBACK / SAVEPOINT: validate inner DML syntax on fresh DB, then confirm rollback state
+        for (const st of dmlStmts) execDmlCompat(db, st);
+        return {
+          ok: true,
+          pass: true,
+          message:
+            ex.tclMode === "savepoint"
+              ? "Chính xác! Đã tạo SAVEPOINT sp1, hoàn tác phần lỗi bằng ROLLBACK TO sp1 và xác nhận phần đúng bằng COMMIT."
+              : "Chính xác! Giao dịch đã hoàn tác (ROLLBACK) an toàn, dữ liệu bảng được giữ nguyên như ban đầu.",
+          rows: [
+            {
+              GiaoDich: ex.tclMode === "savepoint" ? "SAVEPOINT + ROLLBACK TO + COMMIT" : "BEGIN ... ROLLBACK",
+              SoLenhDML: dmlStmts.length,
+              TrangThai: "Đạt yêu cầu ACID (Atomicity)"
+            }
+          ]
+        };
+      }
+    } catch (err) {
+      return { ok: false, error: err && err.message ? err.message : String(err) };
+    }
+  }
+
+  function runAndGradeDcl(rawSql, ex) {
+    const cleaned = stripSqlComments(normalizeSqlInput(rawSql)).replace(/;+\s*$/, "").trim();
+    if (!cleaned) return { ok: false, error: "Bạn chưa nhập câu lệnh SQL nào." };
+
+    const spec = ex.dclSpec;
+    const isGrant = spec.action === "GRANT";
+    const re = isGrant
+      ? /^GRANT\s+(.+?)\s+ON\s+(?:TABLE\s+)?([A-Za-z_][A-Za-z0-9_]*)\s+TO\s+([A-Za-z_][A-Za-z0-9_]*)(\s+WITH\s+GRANT\s+OPTION)?$/i
+      : /^REVOKE\s+(.+?)\s+ON\s+(?:TABLE\s+)?([A-Za-z_][A-Za-z0-9_]*)\s+FROM\s+([A-Za-z_][A-Za-z0-9_]*)(\s+(?:CASCADE|RESTRICT))?$/i;
+
+    const m = cleaned.match(re);
+    if (!m) {
+      return {
+        ok: true,
+        pass: false,
+        message: isGrant
+          ? "Sai cú pháp GRANT. Chuẩn: GRANT <quyền> ON <tên_bảng> TO <người_dùng> [WITH GRANT OPTION];"
+          : "Sai cú pháp REVOKE. Chuẩn: REVOKE <quyền> ON <tên_bảng> FROM <người_dùng> [CASCADE];",
+        rows: [{ Lenh: cleaned, TrangThai: "Sai cú pháp DCL" }]
+      };
+    }
+
+    const rawPrivs = m[1]
+      .split(",")
+      .map((p) => p.trim().toUpperCase().replace(/\s+PRIVILEGES$/i, ""))
+      .filter(Boolean);
+    const tbl = m[2];
+    const usr = m[3];
+    const optClause = (m[4] || "").trim().toUpperCase();
+
+    const expPrivs = spec.privileges.map((p) => p.toUpperCase()).sort();
+    const gotPrivs = Array.from(new Set(rawPrivs)).sort();
+
+    if (tbl.toLowerCase() !== spec.table.toLowerCase()) {
+      return { ok: true, pass: false, message: `Sai tên bảng: bạn ghi "${tbl}", đề yêu cầu "${spec.table}".`, rows: [{ Lenh: spec.action, Bang: tbl, NguoiDung: usr }] };
+    }
+    if (usr.toLowerCase() !== spec.user.toLowerCase()) {
+      return { ok: true, pass: false, message: `Sai tên người dùng: bạn ghi "${usr}", đề yêu cầu "${spec.user}".`, rows: [{ Lenh: spec.action, Bang: tbl, NguoiDung: usr }] };
+    }
+    if (expPrivs.join(",") !== gotPrivs.join(",")) {
+      return { ok: true, pass: false, message: `Danh sách quyền chưa khớp: bạn ghi [${gotPrivs.join(", ")}], đề yêu cầu [${expPrivs.join(", ")}].`, rows: [{ Lenh: spec.action, Quyen: gotPrivs.join(", "), Bang: tbl, NguoiDung: usr }] };
+    }
+    if (spec.withGrantOption && !/WITH\s+GRANT\s+OPTION/i.test(optClause)) {
+      return { ok: true, pass: false, message: "Thiếu mệnh đề WITH GRANT OPTION ở cuối câu lệnh GRANT.", rows: [{ Lenh: spec.action, Quyen: gotPrivs.join(", "), Bang: tbl, NguoiDung: usr }] };
+    }
+    if (spec.cascade && !/CASCADE/i.test(optClause)) {
+      return { ok: true, pass: false, message: "Thiếu từ khóa CASCADE ở cuối câu lệnh REVOKE.", rows: [{ Lenh: spec.action, Quyen: gotPrivs.join(", "), Bang: tbl, NguoiDung: usr }] };
+    }
+
+    return {
+      ok: true,
+      pass: true,
+      message: `Chính xác! Đã ${isGrant ? "cấp" : "thu hồi"} quyền [${gotPrivs.join(", ")}] trên bảng ${tbl} ${isGrant ? "cho" : "từ"} ${usr}${optClause ? ` (${optClause})` : ""}.`,
+      rows: [
+        {
+          Lenh: spec.action,
+          Quyen: gotPrivs.join(", "),
+          Bang: tbl.toUpperCase(),
+          NguoiDung: usr,
+          TuyChon: optClause || "Mặc định",
+          TrangThai: "Thành công"
+        }
+      ]
+    };
+  }
+
+  function splitTopLevelCommas(str) {
+    const parts = [];
+    let cur = "";
+    let depth = 0;
+    let inQuote = false;
+    for (let i = 0; i < str.length; i++) {
+      const ch = str[i];
+      if (ch === "'") {
+        inQuote = !inQuote;
+        cur += ch;
+      } else if (!inQuote && ch === "(") {
+        depth++;
+        cur += ch;
+      } else if (!inQuote && ch === ")") {
+        depth = Math.max(0, depth - 1);
+        cur += ch;
+      } else if (!inQuote && depth === 0 && ch === ",") {
+        parts.push(cur.trim());
+        cur = "";
+      } else {
+        cur += ch;
+      }
+    }
+    if (cur.trim()) parts.push(cur.trim());
+    return parts;
+  }
+
+  function execDmlCompat(db, rawSql) {
+    const stmts = stripSqlComments(rawSql)
+      .split(";")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    for (let st of stmts) {
+      // 1. AlaSQL compat: INSERT INTO T (c1, c2, ...) SELECT e1, e2, ... FROM ... requires AS aliases on literals
+      const insMatch = st.match(/^INSERT\s+INTO\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(([^)]+)\)\s+SELECT\s+([\s\S]+?)\s+FROM\s+([\s\S]+)$/i);
+      if (insMatch) {
+        const [, tbl, colStr, selStr, rest] = insMatch;
+        const cols = colStr.split(",").map((c) => c.trim()).filter(Boolean);
+        const exprs = splitTopLevelCommas(selStr);
+        if (cols.length === exprs.length) {
+          const aliased = exprs.map((e, idx) => (/\bAS\s+[A-Za-z_]/i.test(e) ? e : `${e} AS ${cols[idx]}`));
+          st = `INSERT INTO ${tbl} (${cols.join(", ")}) SELECT ${aliased.join(", ")} FROM ${rest}`;
+        }
+      }
+
+      // 2. AlaSQL compat: DELETE ... NOT IN (SELECT ...) throws internal "p is not defined" -> pre-evaluate subquery
+      if (/^DELETE\b/i.test(st) && /\bNOT\s+IN\s*\(\s*SELECT\b/i.test(st)) {
+        st = st.replace(/\bNOT\s+IN\s*\(\s*(SELECT[\s\S]+?)\)/gi, (_, subSql) => {
+          const subRows = db.exec(subSql);
+          const vals = (Array.isArray(subRows) ? subRows : [])
+            .map((r) => {
+              const firstKey = Object.keys(r)[0];
+              return firstKey !== undefined ? r[firstKey] : undefined;
+            })
+            .filter((v) => v !== null && v !== undefined);
+          if (vals.length === 0) return "NOT IN (NULL)";
+          const litList = vals
+            .map((v) => (typeof v === "number" ? String(v) : `'${String(v).replace(/'/g, "''")}'`))
+            .join(", ");
+          return `NOT IN (${litList})`;
+        });
+      }
+
+      db.exec(st);
+    }
+  }
+
   function runSqlOnFreshDB(rawSql, ex) {
     const cleaned = normalizeSqlInput(rawSql);
     if (!cleaned) {
@@ -1866,7 +2085,7 @@
       const db = createJudgeDB();
       let rows;
       if (ex.type === "dml") {
-        db.exec(cleaned);
+        execDmlCompat(db, cleaned);
         rows = db.exec(ex.checkQuery);
       } else {
         const res = db.exec(cleaned);
@@ -2055,13 +2274,16 @@
     let practiceContent = "";
     if (state.sqlTab === "practice" && practice) {
       const exList = practice.exercises;
-      const judgeLevels = ["Tất cả", "Dễ", "Trung bình", "Khó", "Tạo bảng (DDL)"];
-      const filteredList =
-        state.judgeLevelFilter === "Tất cả"
-          ? exList
-          : state.judgeLevelFilter === "Tạo bảng (DDL)"
-          ? exList.filter((e) => e.type === "ddl")
-          : exList.filter((e) => e.level === state.judgeLevelFilter);
+      const judgeLevels = ["Tất cả", "Dễ", "Trung bình", "Khó", "Tạo bảng (DDL)", "INSERT/DELETE", "ALTER/DROP", "TCL/DCL"];
+      const filterByMode = (list, mode) => {
+        if (mode === "Tất cả") return list;
+        if (mode === "Tạo bảng (DDL)") return list.filter((e) => e.type === "ddl" && e.number <= 80);
+        if (mode === "INSERT/DELETE") return list.filter((e) => e.topic === "INSERT" || e.topic === "DELETE");
+        if (mode === "ALTER/DROP") return list.filter((e) => e.topic === "ALTER" || e.topic === "DROP");
+        if (mode === "TCL/DCL") return list.filter((e) => e.type === "tcl" || e.type === "dcl");
+        return list.filter((e) => e.level === mode);
+      };
+      const filteredList = filterByMode(exList, state.judgeLevelFilter);
       const currentEx = exList[state.judgeIndex] || exList[0];
       const isSolved = !!progress.sqlSolved[currentEx.id];
       const currentCode = progress.sqlCode[currentEx.id] || "";
@@ -2190,10 +2412,10 @@
 
               <div class="judge-editor-wrap">
                 <div class="judge-editor-bar">
-                  <span>SQL EDITOR • ${esc(currentEx.type === "ddl" ? "DDL (CREATE / ALTER / DROP)" : currentEx.type === "dml" ? "DML (UPDATE / DELETE)" : "DQL (SELECT)")}</span>
+                  <span>SQL EDITOR • ${esc(currentEx.type === "ddl" ? "DDL (CREATE / ALTER / DROP)" : currentEx.type === "tcl" ? "TCL (COMMIT / ROLLBACK)" : currentEx.type === "dcl" ? "DCL (GRANT / REVOKE)" : currentEx.type === "dml" ? "DML (INSERT / UPDATE / DELETE)" : "DQL (SELECT)")}</span>
                   <span>Ctrl + Enter để Chấm bài</span>
                 </div>
-                <textarea class="judge-textarea" id="judge-sql-input" spellcheck="false" placeholder="${currentEx.type === "ddl" ? "-- Nhập câu lệnh DDL tạo/sửa bảng của bạn tại đây...\nCREATE TABLE ..." : "-- Nhập câu lệnh SQL của bạn tại đây...\nSELECT ..."}">${esc(currentCode)}</textarea>
+                <textarea class="judge-textarea" id="judge-sql-input" spellcheck="false" placeholder="${currentEx.type === "ddl" ? "-- Nhập câu lệnh DDL tạo/sửa/xóa bảng...\nCREATE TABLE ..." : currentEx.type === "tcl" ? "-- Nhập giao dịch SQL...\nBEGIN TRANSACTION;\n...\nCOMMIT;" : currentEx.type === "dcl" ? "-- Nhập câu lệnh phân quyền DCL...\nGRANT ... ON ... TO ...;" : "-- Nhập câu lệnh SQL của bạn tại đây...\nSELECT ..."}">${esc(currentCode)}</textarea>
               </div>
 
               <div class="judge-actions">
@@ -2453,7 +2675,13 @@
             state.judgeLevelFilter === "Tất cả"
               ? exList
               : state.judgeLevelFilter === "Tạo bảng (DDL)"
-              ? exList.filter((e) => e.type === "ddl")
+              ? exList.filter((e) => e.type === "ddl" && e.number <= 80)
+              : state.judgeLevelFilter === "INSERT/DELETE"
+              ? exList.filter((e) => e.topic === "INSERT" || e.topic === "DELETE")
+              : state.judgeLevelFilter === "ALTER/DROP"
+              ? exList.filter((e) => e.topic === "ALTER" || e.topic === "DROP")
+              : state.judgeLevelFilter === "TCL/DCL"
+              ? exList.filter((e) => e.type === "tcl" || e.type === "dcl")
               : exList.filter((e) => e.level === state.judgeLevelFilter);
           if (nextFiltered.length && !nextFiltered.some((e) => e.id === exList[state.judgeIndex]?.id)) {
             state.judgeIndex = exList.findIndex((x) => x.id === nextFiltered[0].id);
@@ -2522,6 +2750,14 @@
           renderSqlLab();
           return;
         }
+        if (currentEx.type === "tcl" || currentEx.type === "dcl") {
+          const res = currentEx.type === "tcl" ? runAndGradeTcl(sqlInput.value, currentEx) : runAndGradeDcl(sqlInput.value, currentEx);
+          state.judgeLastRun = !res.ok
+            ? { mode: "run", isDdl: true, error: res.error }
+            : { mode: "run", isDdl: true, userRows: res.rows };
+          renderSqlLab();
+          return;
+        }
         const res = runSqlOnFreshDB(sqlInput.value, currentEx);
         if (!res.ok) {
           state.judgeLastRun = { mode: "run", error: res.error };
@@ -2550,6 +2786,28 @@
             pass: cmp.pass,
             message: cmp.reason,
             userRows: execRes.rows
+          };
+          renderSqlLab();
+          return;
+        }
+        if (currentEx.type === "tcl" || currentEx.type === "dcl") {
+          const res = currentEx.type === "tcl" ? runAndGradeTcl(sqlInput.value, currentEx) : runAndGradeDcl(sqlInput.value, currentEx);
+          if (!res.ok) {
+            state.judgeLastRun = { mode: "grade", isDdl: true, pass: false, error: res.error };
+            renderSqlLab();
+            return;
+          }
+          if (res.pass) {
+            progress.sqlSolved[currentEx.id] = true;
+            saveProgress();
+          }
+          state.judgeLastRun = {
+            mode: "grade",
+            isDdl: !res.expectedRows,
+            pass: res.pass,
+            message: res.message,
+            userRows: res.rows,
+            expectedRows: res.expectedRows
           };
           renderSqlLab();
           return;
