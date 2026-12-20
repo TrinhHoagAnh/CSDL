@@ -61,9 +61,10 @@
     sqlPracticeMode: false,
     sqlExpandedExamples: {},
     sqlDrafts: {},
-    // SQL 50-exercise Judge state
+    // SQL 80-exercise Judge state
     judgeIndex: 0,
     judgeLevelFilter: "Tất cả",
+    judgeSidebarOpen: true,
     judgeShowHint: false,
     judgeShowSolution: false,
     judgeLastRun: null, // { mode: 'run'|'grade', pass: bool, message: string, userRows, expectedRows, error }
@@ -2110,11 +2111,14 @@
       }
 
       practiceContent = `
-        <div class="judge-layout">
+        <div class="judge-layout ${state.judgeSidebarOpen ? "" : "sidebar-hidden"}">
           <aside class="judge-sidebar">
             <div class="judge-progress-head">
               <span>Tiến độ thực hành</span>
-              <span style="font-family:var(--font-mono);color:var(--primary)">${solvedCount}/${totalPractice} (${solvedPct}%)</span>
+              <div style="display:inline-flex;align-items:center;gap:8px">
+                <span style="font-family:var(--font-mono);color:var(--primary)">${solvedCount}/${totalPractice} (${solvedPct}%)</span>
+                <button class="btn btn-outline btn-sm" id="judge-hide-sidebar" style="padding:2px 6px" title="Ẩn danh sách bài">${ICONS.close}</button>
+              </div>
             </div>
             <div class="progress-bar"><div class="progress-fill" style="width:${solvedPct}%;background:var(--success)"></div></div>
             <div class="judge-filter-row">
@@ -2157,6 +2161,9 @@
                   <h3 class="sql-ex-title">${esc(currentEx.title)}</h3>
                 </div>
                 <div class="toolbar-group">
+                  <button class="btn btn-outline btn-sm" id="judge-toggle-sidebar">
+                    ${state.judgeSidebarOpen ? `${ICONS.eyeOff} Ẩn danh sách` : `${ICONS.layers} Hiện danh sách (${solvedCount}/${totalPractice})`}
+                  </button>
                   <button class="btn btn-outline btn-sm" id="judge-prev" ${state.judgeIndex === 0 ? "disabled" : ""}>${ICONS.arrowLeft} Bài trước</button>
                   <button class="btn btn-outline btn-sm" id="judge-next" ${state.judgeIndex === exList.length - 1 ? "disabled" : ""}>Bài tiếp ${ICONS.arrowRight}</button>
                 </div>
@@ -2461,6 +2468,15 @@
       root.querySelectorAll("[data-judge-select]").forEach((btn) => {
         btn.addEventListener("click", () => selectExercise(Number(btn.dataset.judgeSelect), false));
       });
+
+      const toggleJudgeSidebar = () => {
+        state.judgeSidebarOpen = !state.judgeSidebarOpen;
+        renderSqlLab();
+      };
+      const toggleSideBtn = document.getElementById("judge-toggle-sidebar");
+      if (toggleSideBtn) toggleSideBtn.addEventListener("click", toggleJudgeSidebar);
+      const hideSideBtn = document.getElementById("judge-hide-sidebar");
+      if (hideSideBtn) hideSideBtn.addEventListener("click", toggleJudgeSidebar);
 
       document.getElementById("judge-prev").addEventListener("click", () => {
         if (state.judgeIndex > 0) selectExercise(state.judgeIndex - 1, true);

@@ -1480,12 +1480,17 @@ code {
 
 /* Judge 2-column IDE */
 .judge-layout { display: grid; grid-template-columns: 280px 1fr; gap: 16px; align-items: start; }
+.judge-layout.sidebar-hidden { grid-template-columns: 1fr; }
+.judge-layout.sidebar-hidden .judge-sidebar { display: none; }
 .judge-sidebar { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; position: sticky; top: 66px; display: flex; flex-direction: column; gap: 10px; }
-.judge-progress-head { display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; font-weight: 600; }
+.judge-progress-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; font-weight: 600; }
 .judge-filter-row { display: flex; flex-wrap: wrap; gap: 4px; }
 .judge-filter-btn { border: 1px solid var(--border); background: transparent; color: var(--text-muted); font: inherit; font-size: 11.5px; padding: 3px 8px; border-radius: 6px; cursor: pointer; }
 .judge-filter-btn.active { background: var(--primary); border-color: var(--primary); color: var(--primary-fg); font-weight: 600; }
-.judge-list { display: flex; flex-direction: column; gap: 2px; max-height: 500px; overflow-y: auto; }
+.judge-list { display: flex; flex-direction: column; gap: 2px; max-height: 500px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+.judge-list::-webkit-scrollbar { width: 6px; }
+.judge-list::-webkit-scrollbar-track { background: transparent; }
+.judge-list::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 99px; }
 .judge-item { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; padding: 7px 8px; border-radius: 6px; border: 1px solid transparent; background: transparent; color: var(--text-muted); font: inherit; font-size: 12.5px; cursor: pointer; }
 .judge-item:hover { background: var(--surface-2); color: var(--text); }
 .judge-item.active { background: var(--primary); color: var(--primary-fg); font-weight: 600; }
